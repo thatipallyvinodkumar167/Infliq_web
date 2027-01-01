@@ -2,6 +2,7 @@ import React, { Suspense, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, ArchiveRestore, Eye, History, MoreHorizontal, Play, Trash2 } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { errorMessage, http } from '@/api/client';
 import { dropPost, queryClient, useOffsetList } from '@/api/query';
@@ -12,7 +13,7 @@ import { useLayout, useTheme } from '@/theme';
 import { Confirm, Empty, GridSkeleton, IconButton, Img, MenuDialog, mediaThumb, Page, PostGrid, T, Tabs, Tap, toast } from '@/ui';
 import { ListStates } from './ProfileGrids';
 
-const HighlightViewer = React.lazy(() => import('./HighlightViewer'));
+const HighlightViewer = lazy(() => import('./HighlightViewer'));
 type Tab = 'posts' | 'stories';
 export default function ArchiveScreen() {
   const status = useAuth((s) => s.status); const router = useRouter();

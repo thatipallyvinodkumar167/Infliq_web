@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft, ChevronRight, Ghost, Music2, Play, Quote, Volume2, VolumeX } from 'lucide-react-native';
 import type { Media, Post } from '@/api/types';
 import { duration } from '@/lib/format';
+import { usePageVisible } from '@/lib/usePageVisible';
 import { gradients, useTheme } from '@/theme';
 import { FingerHeartIcon, IconButton, T } from '@/ui';
 import { useInView } from '@/video/useInView';
@@ -33,7 +34,8 @@ function Clip({ m, alt, post, visible, fit, onLike }: { m: Media; alt: string; p
   const { muted, toggle } = useSound();
   const autoplay = useAutoplay(); const [choice, setChoice] = useState<boolean | null>(null); const paused = choice ?? !autoplay;
   const [error, setError] = useState(false); const [left, setLeft] = useState<number | null>(post.duration_seconds);
-  const playing = usePlaySlot(uid, inView && visible && !paused && !error);
+  const shown = usePageVisible();
+  const playing = usePlaySlot(uid, inView && visible && shown && !paused && !error);
   const tap = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (tap.current) clearTimeout(tap.current); }, []);
   const click = () => {

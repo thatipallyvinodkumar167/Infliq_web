@@ -1,4 +1,5 @@
 import { useAuth, useGate } from '@/auth/store';
+import { shareLink } from '@/lib/share';
 import { toast } from '@/ui/toast';
 import { api } from './endpoints';
 import { errorMessage } from './client';
@@ -24,14 +25,17 @@ export function usePostActions() {
     toggleLike: (p: Pick<Post, 'id' | 'isLiked'>) => gate('like posts', () => toggle(p, !p.isLiked, 'isLiked', 'likesCount', () => (p.isLiked ? api.engage.unlike(p.id) : api.engage.like(p.id)))),
     toggleSave: (p: Pick<Post, 'id' | 'isSaved'>) => gate('save posts', () => toggle(p, !p.isSaved, 'isSaved', 'savesCount', () => (p.isSaved ? api.engage.unsave(p.id) : api.engage.save(p.id)))),
     toggleRepost: (p: Pick<Post, 'id' | 'isReposted'>) => gate('repost', () => toggle(p, !p.isReposted, 'isReposted', 'repostsCount', () => (p.isReposted ? api.engage.unrepost(p.id) : api.engage.repost(p.id)))),
-    share: async (p: Pick<Post, 'id'>, path = `/post/${p.id}`) => {
-      const url = window.location.origin + path;
-      try {
-        const native = 'share' in navigator && matchMedia('(pointer: coarse)').matches;
-        if (native) await navigator.share({ url, title: 'INFLIQ' }); else { await navigator.clipboard.writeText(url); toast.success('Link copied'); }
-        if (isAuthed()) { await api.engage.share(p.id, native ? 'external' : 'copy_link'); patchPost(p.id, (x) => ({ sharesCount: (x.sharesCount ?? 0) + 1 })); }
-      } catch (e) { if ((e as Error)?.name !== 'AbortError') toast.error('Could not share this link.'); }
+    share: async (p: Pick<Post, 'id'> & Partial<Pick<Post, 'title' | 'caption' | 'author' | 'is_anonymous'>>, path = `/post/${p.id}`) => {
+      const how = await shareLink(path, shareTitle(p));
+      if (!how || !isAuthed()) return;
+      // The link is already shared, so a failed count is not worth an error message.
+      try { await api.engage.share(p.id, how); patchPost(p.id, (x) => ({ sharesCount: (x.sharesCount ?? 0) + 1 })); } catch { /* not counted */ }
     },
   };
 }
+/** What the share sheet and the receiving app show above the link. */
+const shareTitle = (p: Partial<Pick<Post, 'title' | 'caption' | 'author' | 'is_anonymous'>>) => {
+  const text = (p.title || p.caption || '').trim().split('\n')[0];
+  return text ? `${text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text} · INFLIQ` : p.author && !p.is_anonymous ? `@${p.author.username} on INFLIQ` : 'INFLIQ';
+};
 const isAuthed = () => useAuth.getState().status === 'authed';

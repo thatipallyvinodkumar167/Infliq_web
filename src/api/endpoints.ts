@@ -148,7 +148,7 @@ export const api = {
     get: (id: string) => http.get<{ video: T.VisionVideo; relatedVideos: T.VisionVideo[] }>(`/vision/${id}`),
     continueWatching: () => http.get<{ videos: T.VisionVideo[] }>('/vision/continue-watching'),
     publish: (b: { title: string; description?: string; mediaId: string; thumbnailMediaId?: string; category?: string; durationSeconds?: number; chapters?: T.Chapter[]; visibility?: T.Visibility }) => http.post<{ video: T.VisionVideo }>('/vision', b),
-    progress: (id: string, positionSeconds: number, durationSeconds?: number) => http.post(`/vision/${id}/progress`, { positionSeconds: Math.floor(positionSeconds), ...(durationSeconds ? { durationSeconds: Math.floor(durationSeconds) } : {}) }),
+    progress: (id: string, positionSeconds: number, durationSeconds?: number) => http.post(`/vision/${id}/progress`, { positionSeconds: Math.floor(positionSeconds), ...(durationSeconds ? { durationSeconds: Math.floor(durationSeconds) } : {}) }, { keepalive: true }),
   },
   media: {
     presign: (kind: 'image' | 'video', mimeType: string, sizeBytes: number) => http.post<{ mediaId: string; uploadUrl: string; cdnUrl: string }>('/media/presign', { kind, mimeType, sizeBytes }),

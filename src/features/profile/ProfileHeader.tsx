@@ -2,6 +2,7 @@ import React, { Suspense, useState } from 'react';
 import { View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { Ban, BarChart3, Flag, Link2, MapPin, MessageCircle, MoreHorizontal, Settings, Share2, Star, UserMinus, Volume2, VolumeX } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { errorMessage } from '@/api/client';
 import type { FollowStats, Profile } from '@/api/types';
 import { useAuth, useGate } from '@/auth/store';
@@ -12,7 +13,7 @@ import { FollowButton } from '@/ui/FollowButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import { externalLink, safeUrl, setRelation, shareProfile, useRelation, type Rel } from './lib';
 
-const ReportDialog = React.lazy(() => import('@/features/feed/ReportDialog').then((m) => ({ default: m.ReportDialog })));
+const ReportDialog = lazy(() => import('@/features/feed/ReportDialog').then((m) => ({ default: m.ReportDialog })));
 
 type Props = { user: Profile; isOwn: boolean; blocked: boolean; stats?: FollowStats; statsFailed: boolean; counts: { posts: string | null; shorts: string | null } | null; onPeople?: (k: 'followers' | 'following') => void };
 

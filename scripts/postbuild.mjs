@@ -15,7 +15,11 @@ if (site) {
 
 const from = path.join('dist', 'assets', 'node_modules');
 if (fs.existsSync(from)) {
-  fs.renameSync(from, path.join('dist', 'assets', 'vendor'));
+  const to = path.join('dist', 'assets', 'vendor');
+  fs.rmSync(to, { recursive: true, force: true }); // left by an earlier local build
+  // Copied, not renamed: Windows can hold a just-written folder locked for a moment.
+  fs.cpSync(from, to, { recursive: true });
+  fs.rmSync(from, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   for (const name of fs.readdirSync('dist', { recursive: true })) {
     const file = path.join('dist', String(name));
     if (!/\.(js|html|css|json)$/.test(file)) continue;

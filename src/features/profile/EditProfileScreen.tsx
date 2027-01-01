@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { AtSign, Check, Link2, MapPin, UserRound } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { ApiError, errorMessage } from '@/api/client';
 import { queryClient } from '@/api/query';
@@ -13,7 +14,7 @@ import { ACCEPT, pickFiles, uploadFile, validateFile } from '@/upload/upload';
 import { Avatar, Button, Card, Chip, Confirm, Empty, ErrorState, Field, Page, Skeleton, Spinner, T, toast } from '@/ui';
 import { safeUrl, useDebounced } from './lib';
 
-const AvatarCropper = React.lazy(() => import('./AvatarCropper'));
+const AvatarCropper = lazy(() => import('./AvatarCropper'));
 const BIO_MAX = 500;
 const GENDERS = [['female', 'Female'], ['male', 'Male'], ['non_binary', 'Non-binary'], ['other', 'Other'], ['prefer_not_to_say', 'Prefer not to say']] as const;
 

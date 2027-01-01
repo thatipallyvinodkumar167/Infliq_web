@@ -5,6 +5,7 @@ import { http } from '@/api/client';
 import { queryClient, useOffsetList } from '@/api/query';
 import type { Post, Profile, UserSummary } from '@/api/types';
 import { useAuth } from '@/auth/store';
+import { shareLink } from '@/lib/share';
 import { toast } from '@/ui';
 
 export const CHUNK = 12;
@@ -72,12 +73,6 @@ export async function setRelation(rel: Rel, user: UserSummary, on: boolean) {
   if (rel === 'blocked' || rel === 'muted') void queryClient.invalidateQueries({ queryKey: ['feed'] });
 }
 
-export async function shareProfile(username: string) {
-  const url = `${window.location.origin}/u/${encodeURIComponent(username)}`;
-  try {
-    if ('share' in navigator && matchMedia('(pointer: coarse)').matches) await navigator.share({ url, title: `@${username} on INFLIQ` });
-    else { await navigator.clipboard.writeText(url); toast.success('Profile link copied'); }
-  } catch (e) { if ((e as Error)?.name !== 'AbortError') toast.error('Could not share this profile.'); }
-}
+export const shareProfile = (username: string) => shareLink(`/u/${encodeURIComponent(username)}`, `@${username} on INFLIQ`, 'Profile link copied');
 
 export const TYPE_LABEL: Record<string, string> = { post: 'Post', short: 'Short', vision: 'Vision', story: 'Story', ghost_note: 'Ghost Note', verified_voice: 'Verified Voice' };

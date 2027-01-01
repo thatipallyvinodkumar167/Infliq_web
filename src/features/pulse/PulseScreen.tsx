@@ -1,12 +1,13 @@
 import React, { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { lazy } from '@/lib/lazy';
 import { useLayout } from '@/theme';
 import { Page, Skeleton, Tabs } from '@/ui';
 
-const GlobalPulse = React.lazy(() => import('./GlobalPulse'));
-const VerifiedPulse = React.lazy(() => import('./VerifiedPulse'));
-const HashtagPulse = React.lazy(() => import('./HashtagPulse'));
+const GlobalPulse = lazy(() => import('./GlobalPulse'));
+const VerifiedPulse = lazy(() => import('./VerifiedPulse'));
+const HashtagPulse = lazy(() => import('./HashtagPulse'));
 type Tab = 'verified' | 'global' | 'hashtags';
 const TABS: { key: Tab; label: string }[] = [{ key: 'verified', label: 'Verified' }, { key: 'global', label: 'Global Pulse' }, { key: 'hashtags', label: 'Hashtags' }];
 

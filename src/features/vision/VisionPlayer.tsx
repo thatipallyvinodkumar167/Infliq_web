@@ -15,6 +15,8 @@ import { useRecordView } from '@/video/useRecordView';
 import { VideoPlayer, type Quality, type VideoHandle } from '@/video/VideoPlayer';
 import { isPlayable, rememberProgress, resumePoint, visionTitle } from './data';
 import { usePlayerPrefs } from './prefs';
+import { dropUnsaved, keepUnsaved, unsavedPoint } from './unsaved';
+import { useMediaSession } from './useMediaSession';
 import { Scrubber, chapterAt } from './Scrubber';
 
 const layer = { position: 'absolute', inset: 0 } as const;
@@ -52,7 +54,7 @@ const Core = forwardRef<PlayerHandle, Props & { box: React.RefObject<HTMLDivElem
   const pb = video.playback;
   const usable = isPlayable(video);
 
-  const resumeAt = resumePoint(video);
+  const resumeAt = useMemo(() => unsavedPoint(video.id), [video.id]) ?? resumePoint(video);
   const [startAt, setStartAt] = useState(resumeAt);
   const [resumed, setResumed] = useState(resumeAt);
   const [attempt, setAttempt] = useState(0);
@@ -95,6 +97,7 @@ const Core = forwardRef<PlayerHandle, Props & { box: React.RefObject<HTMLDivElem
     setFlash({ id: Date.now(), side: d < 0 ? 'left' : 'right', node: <T weight="bold" color="#fff">{d < 0 ? `- ${-d}` : `+ ${d}`}s</T> });
   }, [seek]);
   useImperativeHandle(ref, () => ({ seek: (s) => { seek(s); player.current?.play(); } }), [seek]);
+  useMediaSession(video, playing, { play: () => { setEnded(false); player.current?.play(); }, pause: () => player.current?.pause(), skip, seek, next: next ? () => onNext(next) : undefined });
 
   const setMuted = (m: boolean) => { setBlocked(false); prefs.set({ muted: m, ...(!m && prefs.volume === 0 ? { volume: 0.5 } : {}) }); };
   const setVolume = (v: number) => { const n = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100; setBlocked(false); prefs.set({ volume: n, muted: n === 0 }); };
@@ -121,9 +124,10 @@ const Core = forwardRef<PlayerHandle, Props & { box: React.RefObject<HTMLDivElem
   const save = useRef((): Promise<unknown> => sending.current);
   save.current = () => {
     if (!authed || !started || Math.abs(pos.current - saved.current) < 1) return sending.current;
-    saved.current = pos.current;
+    const t = pos.current; saved.current = t;
     const d = Math.min(MAX_SECONDS, len.current);
-    sending.current = api.vision.progress(video.id, Math.min(MAX_SECONDS, pos.current), d >= 1 ? d : undefined).catch(() => {});
+    keepUnsaved(video.id, t, d);
+    sending.current = api.vision.progress(video.id, Math.min(MAX_SECONDS, t), d >= 1 ? d : undefined).then(() => dropUnsaved(video.id, t)).catch(() => {});
     return sending.current;
   };
   useEffect(() => { if (!playing) return; const t = setInterval(() => void save.current(), 10_000); return () => { clearInterval(t); void save.current(); }; }, [playing]);

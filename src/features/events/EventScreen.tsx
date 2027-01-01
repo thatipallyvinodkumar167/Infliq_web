@@ -11,7 +11,7 @@ import { plural } from '@/lib/format';
 import { useLayout, useTheme } from '@/theme';
 import { Button, Card, Confirm, Empty, ErrorState, IconButton, Page, Row, Skeleton, T, toast, UserRow } from '@/ui';
 import { FollowButton } from '@/ui/FollowButton';
-import { shareLink } from '../explore/share';
+import { shareLink } from '@/lib/share';
 import { EventCover, eventIcs, hostOf, isOver, nice, priceText, spotsLeft, type FullEvent } from './lib';
 
 type Data = { event: FullEvent; attendeesCount?: number };

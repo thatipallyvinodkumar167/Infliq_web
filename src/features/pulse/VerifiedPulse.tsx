@@ -2,6 +2,7 @@ import React, { Suspense, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BadgeCheck, Globe as GlobeIcon, LayoutGrid } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { useOffsetList } from '@/api/query';
 import { useLayout, useTheme } from '@/theme';
@@ -10,7 +11,7 @@ import { postRow, toPlaces } from './geo';
 import type { GlobeFocus } from './Globe';
 import { ItemRow, PlaceCard } from './PlaceCard';
 
-const Globe = React.lazy(() => import('./Globe'));
+const Globe = lazy(() => import('./Globe'));
 export default function VerifiedPulse() {
   const { c } = useTheme(); const { isMobile, isDesktop } = useLayout(); const router = useRouter(); const [view, setView] = useState<'globe' | 'grid' | null>(null); const [selected, setSelected] = useState<string | null>(null); const [focus, setFocus] = useState<GlobeFocus | null>(null);
   const f = useOffsetList(['feed', 'verified'], (p) => api.feed.verified(p).then((r) => ({ items: r.posts, hasMore: r.hasMore })), { limit: 24 });

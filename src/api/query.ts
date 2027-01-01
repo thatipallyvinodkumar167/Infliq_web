@@ -17,7 +17,7 @@ export function useOffsetList<T extends { id: string }>(key: QueryKey, fetchPage
   const limit = opts.limit ?? 12;
   const q = useInfiniteQuery({
     queryKey: key, enabled: opts.enabled, initialPageParam: 0,
-    queryFn: ({ pageParam }) => fetchPage({ limit, offset: pageParam }),
+    queryFn: async ({ pageParam }) => { const r = await fetchPage({ limit, offset: pageParam }); return { ...r, items: r.items ?? [] }; },
     getNextPageParam: (last, _all, offset) => (last.items.length > 0 && (last.hasMore ?? last.items.length >= limit) ? offset + last.items.length : undefined),
   });
   const seen = new Set<string>();

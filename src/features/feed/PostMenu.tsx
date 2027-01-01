@@ -2,6 +2,8 @@ import React, { Suspense, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Ban, ExternalLink, Flag, Link2, Pencil, Trash2, VolumeX } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
+import { copyLink } from '@/lib/share';
 import { api } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { dropPost, patchPost, queryClient } from '@/api/query';
@@ -11,7 +13,7 @@ import { Confirm, MenuDialog, postHref, toast } from '@/ui';
 import { isGhost, linkTo, useIsMine } from './lib';
 import { ReportDialog } from './ReportDialog';
 
-const EditPostDialog = React.lazy(() => import('./EditPostDialog'));
+const EditPostDialog = lazy(() => import('./EditPostDialog'));
 type View = 'menu' | 'edit' | 'delete' | 'block' | 'report';
 
 const refreshFeeds = () => { void queryClient.invalidateQueries({ queryKey: ['feed'] }); void queryClient.invalidateQueries({ queryKey: ['stories'] }); };
@@ -36,7 +38,7 @@ export function PostMenu({ post, open, onClose, onDeleted }: { post: Post; open:
     refreshFeeds();
     toast.success(`@${author!.username} is muted`, { label: 'Undo', run: () => { api.social.unmute(author!.id).then(refreshFeeds).catch(fail); } });
   }).catch(fail);
-  const copy = () => navigator.clipboard.writeText(window.location.origin + linkTo(post)).then(() => toast.success('Link copied'), () => toast.error('Could not copy the link.'));
+  const copy = () => void copyLink(linkTo(post));
 
   return (<>
     <MenuDialog open={open && view === 'menu'} onClose={menuClosed} items={[

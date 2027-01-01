@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Lock, Plus, Vote } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import type { Debate } from '@/api/types';
 import { useGate } from '@/auth/store';
@@ -11,7 +12,7 @@ import { radius, useLayout, useTheme } from '@/theme';
 import { Button, Chip, Empty, ErrorState, Page, Skeleton, T, Tap } from '@/ui';
 import { closesIn, isClosed, optionsOf } from './lib';
 
-const DebateForm = React.lazy(() => import('./DebateForm'));
+const DebateForm = lazy(() => import('./DebateForm'));
 export default function DebatesScreen() {
   const router = useRouter(); const gate = useGate(); const { isMobile } = useLayout(); const [open, setOpen] = useState(false); const [filter, setFilter] = useState('all');
   const f = useQuery({ queryKey: ['debates', 'list'], queryFn: api.debates.list }); const all = f.data?.debates ?? [];

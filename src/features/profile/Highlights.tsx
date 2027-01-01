@@ -2,6 +2,7 @@ import React, { Suspense, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2, ImageIcon } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { queryClient } from '@/api/query';
@@ -9,8 +10,8 @@ import type { Highlight, Profile } from '@/api/types';
 import { useTheme } from '@/theme';
 import { Button, Confirm, Img, mediaThumb, Skeleton, T, Tap, toast } from '@/ui';
 
-const HighlightEditor = React.lazy(() => import('./HighlightEditor'));
-const HighlightViewer = React.lazy(() => import('./HighlightViewer'));
+const HighlightEditor = lazy(() => import('./HighlightEditor'));
+const HighlightViewer = lazy(() => import('./HighlightViewer'));
 export const highlightsKey = (userId: string) => ['highlights', userId];
 
 export function Highlights({ user, isOwn }: { user: Profile; isOwn: boolean }) {

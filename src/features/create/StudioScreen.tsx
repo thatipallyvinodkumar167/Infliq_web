@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { AtSign, CalendarClock, EyeOff, Globe, Image as ImageIcon, Info, Lock, MapPin, MessageCircleOff, Music2, Plus, Share2, ShieldCheck, Trash2, Users, X } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import type { Visibility } from '@/api/types';
@@ -17,7 +18,7 @@ import { AudioPicker, CommunityPicker, PeoplePicker } from './pickers';
 import * as S from './session';
 import { AddMore, DropZone, FileRow, FramePicker, Preview } from './Stage';
 
-const ImageEditor = React.lazy(() => import('./ImageEditor'));
+const ImageEditor = lazy(() => import('./ImageEditor'));
 type Params = { type?: string; draft?: string; scheduled?: string; communityId?: string };
 
 export default function StudioScreen() {

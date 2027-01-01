@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarPlus, CalendarSearch, Globe, MapPin, Plus } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { useOffsetList } from '@/api/query';
 import { useGate } from '@/auth/store';
@@ -10,7 +11,7 @@ import { Button, Chip, Empty, ErrorState, LoadMore, Page, T, Tap } from '@/ui';
 import { SearchBox, useDebounced } from '../explore/SearchBox';
 import { EventCard, EventCardSkeleton, nice } from './lib';
 
-const EventForm = React.lazy(() => import('./EventForm'));
+const EventForm = lazy(() => import('./EventForm'));
 type When = 'any' | 'today' | 'week' | 'month';
 const WHEN: { k: When; l: string }[] = [{ k: 'any', l: 'Any date' }, { k: 'today', l: 'Today' }, { k: 'week', l: 'Next 7 days' }, { k: 'month', l: 'Next 30 days' }];
 

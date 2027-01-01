@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CalendarDays, Check, Ellipsis, Flag, Globe, Lock, MapPin, MessagesSquare, Pencil, Share2, ShieldAlert, ShieldCheck, Tag, Trash2, UserMinus, UserPlus, Users, X } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { ApiError, errorMessage } from '@/api/client';
 import { queryClient, useOffsetList } from '@/api/query';
@@ -15,11 +16,11 @@ import { plural, timeAgo, longDate } from '@/lib/format';
 import { storage } from '@/lib/storage';
 import { useLayout, useTheme } from '@/theme';
 import { Avatar, Button, Card, Confirm, Empty, ErrorState, IconButton, LoadMore, MenuDialog, Page, Row, Skeleton, T, Tabs, toast, UserRow } from '@/ui';
-import { shareLink } from '../explore/share';
+import { shareLink } from '@/lib/share';
 import { isMod, patchCommunity, useIsOwner } from './lib';
 import { Badge, BookmarkButton, CommunityIcon, Cover, JoinButton } from './parts';
 
-const CommunityForm = React.lazy(() => import('./CommunityForm'));
+const CommunityForm = lazy(() => import('./CommunityForm'));
 type Tab = 'posts' | 'members' | 'requests' | 'about';
 
 export default function CommunityScreen() {

@@ -47,8 +47,8 @@ function badgeOf(type: string, c: Palette): { icon: LucideIcon | null; color: st
 /** The server writes the actor's name into the text. The row shows the username in bold, so take the name off the front. */
 function textOf(n: AppNotification) {
   const a = n.actor; if (!a) return n.body || n.title;
-  for (const name of [a.name, a.username, 'Someone']) if (name && n.body.startsWith(`${name} `)) return n.body.slice(name.length + 1);
-  return n.body;
+  for (const name of [a.name, a.username, 'Someone']) if (name && n.body?.startsWith(`${name} `)) return n.body.slice(name.length + 1);
+  return n.body || n.title;
 }
 function groupOf(iso: string) {
   const d = new Date(iso); const day = new Date(); day.setHours(0, 0, 0, 0);

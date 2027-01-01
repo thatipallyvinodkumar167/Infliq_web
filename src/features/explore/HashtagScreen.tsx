@@ -9,7 +9,7 @@ import { plural } from '@/lib/format';
 import { gradients, useLayout, useTheme } from '@/theme';
 import { Empty, ErrorState, GridSkeleton, IconButton, LoadMore, Page, PostGrid, T } from '@/ui';
 import { HashtagFollow } from './hashtags';
-import { shareLink } from './share';
+import { shareLink } from '@/lib/share';
 
 export default function HashtagScreen() {
   const raw = useLocalSearchParams<{ tag: string }>().tag ?? ''; const tag = raw.replace(/^#/, '').trim().toLowerCase();

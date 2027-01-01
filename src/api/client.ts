@@ -70,7 +70,7 @@ export function refreshSession(staleAccess?: string): Promise<string | null> {
 
 // ---------- request ----------
 type Query = Record<string, string | number | boolean | null | undefined>;
-type Opts = { query?: Query; body?: unknown; signal?: AbortSignal; headers?: Record<string, string>; auth?: boolean };
+type Opts = { query?: Query; body?: unknown; signal?: AbortSignal; headers?: Record<string, string>; auth?: boolean; /** Lets a small request finish after the page closes. */ keepalive?: boolean };
 
 export function qs(q?: Query): string {
   if (!q) return '';
@@ -102,7 +102,7 @@ async function request<T>(method: string, path: string, o: Opts = {}): Promise<T
   let res: Response;
   try {
     res = await authFetch(`${BASE}${path}${qs(o.query)}`, {
-      method, signal,
+      method, signal, keepalive: o.keepalive,
       headers: { Accept: 'application/json', ...(o.body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...o.headers },
       body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
     }, o.auth !== false);

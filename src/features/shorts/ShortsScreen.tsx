@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy } from '@/lib/lazy';
 import { loadHls } from '@/video/VideoPlayer';
 import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
@@ -14,8 +15,8 @@ import { MediaTabs } from '@/video/MediaTabs';
 import { useVideoKeys } from '@/video/keys';
 import { ShortSlide } from './ShortSlide';
 
-const Comments = React.lazy(() => import('@/features/comments/Comments').then((m) => ({ default: m.Comments })));
-const PostMenu = React.lazy(() => import('@/features/feed/PostMenu').then((m) => ({ default: m.PostMenu })));
+const Comments = lazy(() => import('@/features/comments/Comments').then((m) => ({ default: m.Comments })));
+const PostMenu = lazy(() => import('@/features/feed/PostMenu').then((m) => ({ default: m.PostMenu })));
 const PANEL = 400;
 
 // Fetch the streaming library while the feed request is still in flight.

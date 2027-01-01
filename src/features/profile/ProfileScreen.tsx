@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bookmark, Clapperboard, Grid3x3, Lock, Tag, UserX, Ban, type LucideIcon } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { ApiError, errorMessage } from '@/api/client';
 import { useAuth } from '@/auth/store';
 import { useLayout, useTheme } from '@/theme';
@@ -12,7 +13,7 @@ import { ProfileHeader } from './ProfileHeader';
 import { Highlights } from './Highlights';
 import { PostsTab, SavedPosts, ShortsTab, TaggedTab, VisionTab } from './ProfileGrids';
 
-const PeopleDialog = React.lazy(() => import('./PeopleDialog'));
+const PeopleDialog = lazy(() => import('./PeopleDialog'));
 type Tab = 'posts' | 'shorts' | 'vision' | 'tagged' | 'saved';
 const TABS: Tab[] = ['posts', 'shorts', 'vision', 'tagged', 'saved'];
 

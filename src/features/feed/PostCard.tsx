@@ -1,6 +1,7 @@
 import React, { Suspense, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { lazy } from '@/lib/lazy';
 import type { Post } from '@/api/types';
 import { compact } from '@/lib/format';
 import { font, useLayout, useTheme } from '@/theme';
@@ -12,7 +13,7 @@ import { captionInMedia, PostMedia } from './PostMedia';
 import { fullCaption } from './caption';
 import { RichText } from './RichText';
 
-const PostDialog = React.lazy(() => import('./PostDialog'));
+const PostDialog = lazy(() => import('./PostDialog'));
 
 function Lead({ post }: { post: Post }) {
   const { c } = useTheme(); const style = { fontFamily: font.semibold, color: c.text };

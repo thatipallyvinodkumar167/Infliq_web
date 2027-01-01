@@ -112,7 +112,7 @@ function Details({ video, sec, onSeek }: { video: VisionVideo; sec: number; onSe
           <Pill label={post?.isLiked ? 'Unlike' : 'Like'} on={!!post?.isLiked} disabled={wait} text={video.hideLikeCount ? 'Like' : compact(post?.likesCount)} onPress={() => post && act.toggleLike(post)} icon={<FingerHeartIcon size={20} color={post?.isLiked ? c.like : c.text} />} />
           <Pill label={post?.isReposted ? 'Undo repost' : 'Repost'} on={!!post?.isReposted} disabled={wait} text={compact(post?.repostsCount)} onPress={() => post && act.toggleRepost(post)} icon={<RepostIcon size={22} color={post?.isReposted ? c.success : c.text} />} />
           <Pill label={post?.isSaved ? 'Remove from saved' : 'Save'} on={!!post?.isSaved} disabled={wait} text={post?.isSaved ? 'Saved' : 'Save'} onPress={() => post && act.toggleSave(post)} icon={<Bookmark size={19} color={post?.isSaved ? c.primaryText : c.text} fill={post?.isSaved ? c.primaryText : 'none'} />} />
-          <Pill label="Share" text={isMobile ? undefined : 'Share'} onPress={() => void act.share({ id: video.id }, `/vision/${video.id}`)} icon={<Share2 size={19} color={c.text} />} />
+          <Pill label="Share" text={isMobile ? undefined : 'Share'} onPress={() => void act.share({ id: video.id, title: visionTitle(video) }, `/vision/${video.id}`)} icon={<Share2 size={19} color={c.text} />} />
           <Pill label="More options" disabled={wait} onPress={() => setMenu(true)} icon={<MoreHorizontal size={20} color={c.text} />} />
         </View>
       </View>

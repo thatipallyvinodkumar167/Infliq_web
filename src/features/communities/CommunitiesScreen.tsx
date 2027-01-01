@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDownWideNarrow, Bookmark, Plus, SearchX, Users } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { useOffsetList } from '@/api/query';
 import type { Community } from '@/api/types';
@@ -12,7 +13,7 @@ import { Button, Chip, Empty, ErrorState, LoadMore, MenuDialog, Page, Tabs, Tap,
 import { SearchBox, useDebounced } from '../explore/SearchBox';
 import { CommunityCard, CommunityCardSkeleton } from './parts';
 
-const CommunityForm = React.lazy(() => import('./CommunityForm'));
+const CommunityForm = lazy(() => import('./CommunityForm'));
 type Tab = 'discover' | 'joined' | 'saved';
 const SORTS = { popular: 'Most popular', newest: 'Newest', name: 'Name A to Z' } as const;
 

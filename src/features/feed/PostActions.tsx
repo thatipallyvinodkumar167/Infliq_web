@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Bookmark, Flame, Heart, Laugh, PartyPopper, Sparkles } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import type { Post, Reaction } from '@/api/types';
 import { usePostActions } from '@/api/usePostActions';
@@ -10,7 +11,7 @@ import { CommentIcon, FingerHeartIcon, postHref, RepostIcon, ReshareIcon, T, Tap
 import { useIsMine, useOpened, useReaction } from './lib';
 import { Motion } from './motion';
 
-const PeopleDialog = React.lazy(() => import('./PeopleDialog'));
+const PeopleDialog = lazy(() => import('./PeopleDialog'));
 
 const REACTIONS: { key: Reaction; label: string; color: string; icon: (size: number, color: string) => React.ReactNode }[] = [
   { key: 'like', label: 'Like', color: '#FF3B5C', icon: (s, c) => <FingerHeartIcon size={s} color={c} /> },

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useMutation, useQueries, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { BarChart3, CircleDashed, Eye, Images, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import type { Me, Post } from '@/api/types';
@@ -11,7 +12,7 @@ import { useLayout, useTheme } from '@/theme';
 import { Button, Card, Dialog, Empty, ErrorState, Page, SectionTitle, Skeleton, T, toast } from '@/ui';
 import { TopPostsChart, type TopRow } from './TopPostsChart';
 
-const PostInsights = React.lazy(() => import('./PostInsights'));
+const PostInsights = lazy(() => import('./PostInsights'));
 const TILE_MIN = 'repeat(auto-fit, minmax(150px, 1fr))';
 
 export default function InsightsScreen() {

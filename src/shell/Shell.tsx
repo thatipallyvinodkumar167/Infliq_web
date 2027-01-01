@@ -2,10 +2,12 @@ import React, { Suspense } from 'react';
 import { View } from 'react-native';
 import { Link, usePathname, useRouter } from 'expo-router';
 import { Bell, Bookmark, Clapperboard, Home, MessageCircle, Plus, Search, Settings, Users, type LucideIcon, CalendarDays, Vote, Menu } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { useAuth, useGate } from '@/auth/store';
 import { useLayout, useTheme } from '@/theme';
 import { Avatar, Button, Dialog, FeedNavIcon, GlobeNavActiveIcon, GlobeNavIcon, IconButton, LogoMark, MenuDialog, PlayNavIcon, T, Tap, Wordmark } from '@/ui';
 import { isAuthRoute, isImmersive, useOverlays } from './nav';
+import { useConnection } from './useConnection';
 import { useUnread, useUnreadStream } from './useUnread';
 import { isOpen } from '@/features/settings/sections';
 
@@ -20,7 +22,7 @@ function useCanonical(path: string) {
   }, [path]);
 }
 
-const CreateMenu = React.lazy(() => import('@/features/create/CreateMenu'));
+const CreateMenu = lazy(() => import('@/features/create/CreateMenu'));
 /** Visitors who are not logged in only get the sign-in pages and the public help and legal pages they link to. */
 function useLoginWall(path: string) {
   const status = useAuth((s) => s.status); const router = useRouter();
@@ -37,7 +39,7 @@ function useLoginWall(path: string) {
   }, [blocked, status, path, router]);
   return blocked;
 }
-const Effects = React.lazy(() => import('@/features/settings/ShellEffects'));
+const Effects = lazy(() => import('@/features/settings/ShellEffects'));
 
 /** Every route shares the document scroll: a new page starts at the top, Back and Forward keep the browser's position. */
 let popped = false;
@@ -53,6 +55,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(); const { c } = useTheme(); const { isMobile, isWide } = useLayout();
   const { create, setCreate } = useOverlays();
   useUnreadStream();
+  useConnection();
   useScrollReset(path);
   useCanonical(path);
   const blocked = useLoginWall(path);

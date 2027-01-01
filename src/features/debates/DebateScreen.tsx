@@ -12,7 +12,7 @@ import { compact, plural, timeAgo } from '@/lib/format';
 import { useLayout, useTheme } from '@/theme';
 import { Avatar, Card, Empty, ErrorState, IconButton, Page, SectionTitle, Skeleton, T, Tap, toast, Username } from '@/ui';
 import { FollowButton } from '@/ui/FollowButton';
-import { shareLink } from '../explore/share';
+import { shareLink } from '@/lib/share';
 import { closesIn, isClosed, optionsOf } from './lib';
 
 type Data = { debate: Debate };

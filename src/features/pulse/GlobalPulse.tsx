@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarPlus, ChevronRight, Globe as GlobeIcon, MapPin, Plus } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { useGate } from '@/auth/store';
 import { gradients, radius, useLayout, useTheme } from '@/theme';
@@ -13,8 +14,8 @@ import { countryCenter, eventRow, findCity, norm, postRow, searchGeo, toPlaces, 
 import type { GlobeFocus } from './Globe';
 import { countText, ItemRow, PlaceCard, Thumb } from './PlaceCard';
 
-const Globe = React.lazy(() => import('./Globe'));
-const EventForm = React.lazy(() => import('../events/EventForm'));
+const Globe = lazy(() => import('./Globe'));
+const EventForm = lazy(() => import('../events/EventForm'));
 type Scope = { country: string | null; city: string | null };
 type Suggestion = { id: string; title: string; note: string; run: () => void };
 const WORLD: Scope = { country: null, city: null };

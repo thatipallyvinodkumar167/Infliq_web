@@ -49,7 +49,10 @@ export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, 
   useRecordView(post.id, active && playing);
   useEffect(() => {
     if (!active || !playing || buffering) return;
-    const t = setTimeout(() => onSettled(post.id), 1500);
+    const net = (navigator as any).connection;
+    if (net?.saveData) return;
+    // A fast line gets the next short ready sooner; a slow one keeps the line for the short on screen.
+    const t = setTimeout(() => onSettled(post.id), net?.downlink >= 5 ? 400 : 1500);
     return () => clearTimeout(t);
   }, [active, playing, buffering, post.id, onSettled]);
 

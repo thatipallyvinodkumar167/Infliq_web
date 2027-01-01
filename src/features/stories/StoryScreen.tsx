@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, CircleDashed, CirclePlus, Eye, MoreHorizontal, Pause, Play, Send, SendHorizontal, Volume2, VolumeX, X } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import { api } from '@/api/endpoints';
 import { errorMessage } from '@/api/client';
 import { patchPost } from '@/api/query';
@@ -19,9 +20,9 @@ import { FollowButton, useStats } from '@/ui/FollowButton';
 import { useSound, VideoPlayer, type VideoHandle } from '@/video/VideoPlayer';
 import { useStories, type StoryGroup } from './useStories';
 
-const PeopleDialog = React.lazy(() => import('@/features/feed/PeopleDialog'));
-const PostMenu = React.lazy(() => import('@/features/feed/PostMenu').then((m) => ({ default: m.PostMenu })));
-const HighlightDialog = React.lazy(() => import('./HighlightDialog'));
+const PeopleDialog = lazy(() => import('@/features/feed/PeopleDialog'));
+const PostMenu = lazy(() => import('@/features/feed/PostMenu').then((m) => ({ default: m.PostMenu })));
+const HighlightDialog = lazy(() => import('./HighlightDialog'));
 const IMAGE_MS = 5000;
 const glass = 'rgba(12,12,24,0.5)';
 

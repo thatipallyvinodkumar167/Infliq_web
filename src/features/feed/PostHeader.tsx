@@ -2,6 +2,7 @@ import React, { Suspense, useState } from 'react';
 import { View } from 'react-native';
 import { Link } from 'expo-router';
 import { Clapperboard, Ghost, MapPin, MoreHorizontal, Music2 } from 'lucide-react-native';
+import { lazy } from '@/lib/lazy';
 import type { Post } from '@/api/types';
 import { dateTime, timeAgo } from '@/lib/format';
 import { useTheme } from '@/theme';
@@ -9,8 +10,8 @@ import { Avatar, IconButton, postHref, T, Tap, Username } from '@/ui';
 import { AvatarLink } from '@/features/feed/AvatarLink';
 import { isGhost, useOpened } from './lib';
 
-const PeopleDialog = React.lazy(() => import('./PeopleDialog'));
-const PostMenu = React.lazy(() => import('./PostMenu').then((m) => ({ default: m.PostMenu })));
+const PeopleDialog = lazy(() => import('./PeopleDialog'));
+const PostMenu = lazy(() => import('./PostMenu').then((m) => ({ default: m.PostMenu })));
 
 export function GhostAvatar({ size = 40 }: { size?: number }) {
   return <View style={{ width: size, height: size, borderRadius: size, backgroundColor: '#1B1340', alignItems: 'center', justifyContent: 'center' }}><Ghost size={size * 0.52} color="#C9B6FF" /></View>;
