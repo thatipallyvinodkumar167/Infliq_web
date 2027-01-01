@@ -9,11 +9,22 @@ import { isAuthRoute, isImmersive, useOverlays } from './nav';
 import { useUnread, useUnreadStream } from './useUnread';
 import { isOpen } from '@/features/settings/sections';
 
+/** Legal pages anyone can open, at the same addresses as infliq.in. */
+const PUBLIC_PAGES = ['/privacy-policy', '/terms', '/delete-account', '/child-safety'];
+
+/** Each page names itself as canonical, on the site address the build wrote into index.html. */
+function useCanonical(path: string) {
+  React.useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (link) link.href = new URL(path, link.href).href;
+  }, [path]);
+}
+
 const CreateMenu = React.lazy(() => import('@/features/create/CreateMenu'));
 /** Visitors who are not logged in only get the sign-in pages and the public help and legal pages they link to. */
 function useLoginWall(path: string) {
   const status = useAuth((s) => s.status); const router = useRouter();
-  const blocked = status === 'guest' && !isAuthRoute(path) && !(path.startsWith('/settings/') && isOpen(path));
+  const blocked = status === 'guest' && !isAuthRoute(path) && !PUBLIC_PAGES.includes(path) && !(path.startsWith('/settings/') && isOpen(path));
   const hadSession = React.useRef(false);
   React.useEffect(() => {
     if (status === 'authed') hadSession.current = true;
@@ -43,6 +54,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { create, setCreate } = useOverlays();
   useUnreadStream();
   useScrollReset(path);
+  useCanonical(path);
   const blocked = useLoginWall(path);
   if (isAuthRoute(path)) return <>{children}</>;
   // The navigator must stay mounted for the redirect, so the page is hidden rather than removed.

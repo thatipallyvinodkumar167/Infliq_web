@@ -15,10 +15,10 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  const [loaded, failed] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, DMSans_800ExtraBold });
+  // The page shows without waiting for the font files; text picks the font up as it arrives.
+  useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, DMSans_800ExtraBold });
   const boot = useAuth((s) => s.boot);
   useEffect(() => { void boot(); }, [boot]);
-  if (!loaded && !failed) return null;
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider><Shell><Slot /></Shell><Toaster /></ThemeProvider>

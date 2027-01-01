@@ -21,6 +21,8 @@ type Props = {
   onQualities?: (q: Quality[]) => void; onError?: () => void; onRatio?: (r: number) => void;
   /** The browser refused to start with sound, so playback began muted. Only needed when `muted` is controlled. */
   onSoundBlocked?: () => void;
+  /** Fetch less ahead. */
+  lean?: boolean;
   /** Letterbox colour. Use 'transparent' to show a backdrop behind the video. */
   background?: string;
 };
@@ -29,13 +31,17 @@ const HLS_TYPE = 'application/vnd.apple.mpegurl';
 /** Set once a playlist is refused for lack of CORS headers, so later videos go straight to native HLS. */
 let manifestsBlocked = false;
 
+/** Seconds fetched ahead. A video waiting its turn takes only enough to start at once. */
+// hls.js keeps filling up to maxMaxBufferLength, so that is the real limit. Shorts are often swiped past, so they fetch least.
+const bufferFor = (active: boolean, lean?: boolean) => (!active ? { maxBufferLength: 2, maxMaxBufferLength: 4 } : lean ? { maxBufferLength: 8, maxMaxBufferLength: 10 } : { maxBufferLength: 10, maxMaxBufferLength: 30 });
+
 /** Only one video plays at a time. */
 let playing: HTMLVideoElement | null = null;
 const claim = (v: HTMLVideoElement) => { if (playing && playing !== v && !playing.paused) playing.pause(); playing = v; };
 
 let hlsModule: Promise<typeof HlsType> | null = null;
 /** hls.js is its own chunk, fetched the first time a stream is needed. */
-const loadHls = () => (hlsModule ??= import('hls.js').then((m) => m.default));
+export const loadHls = () => (hlsModule ??= import('hls.js').then((m) => m.default));
 
 export const VideoPlayer = forwardRef<VideoHandle, Props>(function VideoPlayer(p, ref) {
   const { hls, src, poster, active = true, preload = false, loop = false, fit = 'cover', startAt = 0, label = 'Video', background = '#000' } = p;
@@ -102,7 +108,7 @@ export const VideoPlayer = forwardRef<VideoHandle, Props>(function VideoPlayer(p
       if (!Hls?.isSupported()) return fallback();
       const once = { maxNumRetry: 0, retryDelayMs: 0, maxRetryDelayMs: 0 };
       const h = new Hls({
-        capLevelToPlayerSize: true, startLevel: -1, maxBufferLength: cb.current.active ?? true ? 20 : 6, maxMaxBufferLength: 40, backBufferLength: 20,
+        capLevelToPlayerSize: true, startLevel: -1, ...bufferFor(cb.current.active ?? true, cb.current.lean), backBufferLength: 20,
         startPosition: startAt || -1, enableWorker: true,
         manifestLoadPolicy: { default: { maxTimeToFirstByteMs: 6000, maxLoadTimeMs: 10000, timeoutRetry: once, errorRetry: once } },
       });
@@ -128,7 +134,7 @@ export const VideoPlayer = forwardRef<VideoHandle, Props>(function VideoPlayer(p
   useEffect(() => {
     const v = el.current;
     if (!v) return;
-    if (inst.current) inst.current.config.maxBufferLength = active ? 20 : 6;
+    if (inst.current) Object.assign(inst.current.config, bufferFor(active, cb.current.lean));
     if (!active) { v.pause(); return; }
     if (v.readyState >= 2) start(); else v.addEventListener('canplay', start, { once: true });
     return () => v.removeEventListener('canplay', start);
@@ -138,7 +144,7 @@ export const VideoPlayer = forwardRef<VideoHandle, Props>(function VideoPlayer(p
 
   return (
     <video
-      ref={el} aria-label={label} poster={poster || undefined} loop={loop} muted={muted} playsInline preload={attach ? 'auto' : 'none'}
+      ref={el} aria-label={label} poster={poster || undefined} loop={loop} muted={muted} playsInline preload={active ? 'auto' : attach ? 'metadata' : 'none'}
       onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) cb.current.onRatio?.(v.videoWidth / v.videoHeight); }}
       onTimeUpdate={(e) => cb.current.onTime?.(e.currentTarget.currentTime, e.currentTarget.duration || 0)}
       onPlay={(e) => { claim(e.currentTarget); cb.current.onPlaying?.(true); }} onPause={() => cb.current.onPlaying?.(false)} onEnded={() => cb.current.onEnded?.()}

@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
-import photo from '@assets/figma/login/bg-photo.png';
+import photo from '@assets/figma/login/bg-photo.webp';
 import { useAuth } from '@/auth/store';
 import { useLayout, useTheme } from '@/theme';
 import { IconButton, LogoMark, Spinner, T, Wordmark } from '@/ui';
@@ -24,7 +24,7 @@ const Headline = ({ size, center }: { size: number; center?: boolean }) => (
 );
 const Legal = ({ color }: { color?: string }) => (
   <View role="navigation" aria-label="Legal and help" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 18 }}>
-    {[['About', '/settings/about'], ['Help', '/settings/help'], ['Terms', '/settings/policy/terms-of-use'], ['Privacy', '/settings/policy/privacy-policy']].map(([l, h]) => <Link key={h} href={h as any}><T size={13} tone="secondary" color={color}>{l}</T></Link>)}
+    {[['About', '/settings/about'], ['Help', '/settings/help'], ['Terms', '/terms'], ['Privacy', '/privacy-policy'], ['Delete account', '/delete-account'], ['Child safety', '/child-safety']].map(([l, h]) => <Link key={h} href={h as any}><T size={13} tone="secondary" color={color}>{l}</T></Link>)}
   </View>
 );
 

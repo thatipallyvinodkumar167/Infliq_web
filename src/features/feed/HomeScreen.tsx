@@ -32,7 +32,8 @@ export default function HomeScreen() {
   const { c } = useTheme(); const { isMobile, isDesktop } = useLayout(); const status = useAuth((s) => s.status);
   const gate = useGate(); const setCreate = useOverlays((s) => s.setCreate);
   const [tab, setTab] = useState<Tab>(lastTab); lastTab = tab;
-  const authed = status === 'authed'; const guest = status === 'guest';
+  // A stored session counts as signed in straight away, so the feed loads alongside the profile instead of after it.
+  const authed = status !== 'guest'; const guest = status === 'guest';
 
   const home = useFeed('home', api.feed.home, authed && tab === 'you');
   const homeDone = home.isSuccess && !home.hasNextPage;

@@ -11,7 +11,7 @@ import type { Community, UserSummary } from '@/api/types';
 import { useAuth, useGate } from '@/auth/store';
 import { PostCard } from '@/features/feed/PostCard';
 import { ReportDialog } from '@/features/feed/ReportDialog';
-import { plural, timeAgo } from '@/lib/format';
+import { plural, timeAgo, longDate } from '@/lib/format';
 import { storage } from '@/lib/storage';
 import { useLayout, useTheme } from '@/theme';
 import { Avatar, Button, Card, Confirm, Empty, ErrorState, IconButton, LoadMore, MenuDialog, Page, Row, Skeleton, T, Tabs, toast, UserRow } from '@/ui';
@@ -166,7 +166,7 @@ function About({ g }: { g: Community }) {
       <Card pad={0}>
         <Row icon={g.is_private ? Lock : Globe} title={g.is_private ? 'Private' : 'Public'} body={g.is_private ? 'Only members can see posts and members' : 'Anyone can see posts and members'} />
         {g.category ? <Row icon={Tag} title="Category" value={g.category} /> : null}{g.location ? <Row icon={MapPin} title="Location" value={g.location} /> : null}
-        <Row icon={CalendarDays} title="Created" value={new Date(g.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })} last />
+        <Row icon={CalendarDays} title="Created" value={longDate(g.created_at, 'short') || 'Unknown'} last />
       </Card>
     </View>
   );

@@ -1,4 +1,5 @@
 import { storage } from '@/lib/storage';
+import { clean } from './clean';
 
 /**
  * The API only accepts browsers on these hosts (plus localhost). Anywhere else, such as a new Vercel address, requests
@@ -113,10 +114,12 @@ async function request<T>(method: string, path: string, o: Opts = {}): Promise<T
   const data = await res.json().catch(() => null);
   if (!res.ok || data?.success === false) {
     const retryAfter = Number(res.headers.get('Retry-After')) || undefined;
-    const fallback = res.status === 429 ? 'Too many requests. Wait a moment and try again.' : res.status >= 500 ? 'INFLIQ is having trouble right now. Try again shortly.' : 'Something went wrong. Please try again.';
-    throw new ApiError(data?.error || data?.message || fallback, res.status, data?.code, data, retryAfter);
+    const fallback = res.status === 429 ? 'Too many requests. Wait a moment and try again.' : res.status >= 500 ? 'INFLIQ is having trouble. Try again shortly.' : 'Something went wrong. Please try again.';
+    // Server faults carry technical text such as "Internal server error", so those always get our own words.
+    const message = res.status >= 500 ? fallback : data?.error || data?.message || fallback;
+    throw new ApiError(message, res.status, data?.code, data, retryAfter);
   }
-  return data as T;
+  return clean(data) as T;
 }
 
 export const http = {

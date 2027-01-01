@@ -3,6 +3,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Canonical and sharing tags must name the address the site is really served from. Vercel provides its production
+// domain at build time (the custom domain once one is attached); SITE_URL overrides it.
+const site = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+if (site) {
+  for (const name of ['index.html', 'robots.txt', 'sitemap.xml']) {
+    const page = path.join('dist', name);
+    fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replaceAll('https://www.infliq.in', site.replace(/\/+$/, '')));
+  }
+}
+
 const from = path.join('dist', 'assets', 'node_modules');
 if (fs.existsSync(from)) {
   fs.renameSync(from, path.join('dist', 'assets', 'vendor'));

@@ -52,7 +52,7 @@ export function CommunityCard({ community: g }: { community: Community }) {
         <View style={{ paddingHorizontal: 16, marginTop: -30, gap: 8, minHeight: 154 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}><CommunityIcon c={g} size={56} border={c.card} /></View>
           <View style={{ gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><T size={16.5} weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>{g.name}</T>{g.is_private ? <Lock size={14} color={c.muted} aria-label="Private" /> : null}{g.is_nsfw ? <Badge>18+</Badge> : null}</View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><T size={16.5} weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>{g.name || 'Unnamed community'}</T>{g.is_private ? <Lock size={14} color={c.muted} aria-label="Private" /> : null}{g.is_nsfw ? <Badge>18+</Badge> : null}</View>
             <T size={13} tone="secondary" numberOfLines={1}>{[g.category, g.location].filter(Boolean).join(' · ')}</T>
           </View>
           <T size={14} lh={20} tone="secondary" numberOfLines={2} style={{ minHeight: 40 }}>{g.description || 'No description yet.'}</T>
@@ -77,7 +77,7 @@ export function CommunityRow({ community: g }: { community: Community }) {
       <Tap href={communityHref(g)} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16 }}>
         <CommunityIcon c={g} size={46} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><T weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>{g.name}</T>{g.is_private ? <Lock size={13} color={c.muted} /> : null}</View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><T weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>{g.name || 'Unnamed community'}</T>{g.is_private ? <Lock size={13} color={c.muted} /> : null}</View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Users size={13} color={c.muted} /><T size={13} tone="secondary" numberOfLines={1}>{[typeof g.membersCount === 'number' ? plural(g.membersCount, 'member') : '', g.category].filter(Boolean).join(' · ')}</T></View>
         </View>
       </Tap>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
@@ -11,10 +11,15 @@ import { aboutQuery } from './HelpScreen';
 import { Group, LinkRow, SettingsPage } from './parts';
 
 export default function PolicyScreen() {
-  const slug = String(useLocalSearchParams<{ slug: string }>().slug ?? ''); const router = useRouter();
+  return <Policy slug={String(useLocalSearchParams<{ slug: string }>().slug ?? '')} />;
+}
+
+export function Policy({ slug, children }: { slug: string; children?: React.ReactNode }) {
+  const router = useRouter();
   const all = useQuery(aboutQuery);
   const q = useQuery({ queryKey: ['content', 'policy', slug], queryFn: () => api.content.policy(slug), staleTime: 60 * 60_000 });
   const p = q.data?.policy; const others = (all.data?.policies ?? []).filter((x) => x.slug !== slug);
+  useEffect(() => { if (p) document.title = `${p.title} · INFLIQ`; }, [p]);
   if (q.error instanceof ApiError && q.error.status === 404) return <SettingsPage title="Policies"><Empty icon={FileText} title="We could not find that policy" action={{ label: 'See all policies', onPress: () => router.replace('/settings/about' as any) }} /></SettingsPage>;
   return (
     <SettingsPage title={p?.title ?? 'Policy'} subtitle={p?.subtitle}>
@@ -24,6 +29,7 @@ export default function PolicyScreen() {
           {p.content.split(/\n{2,}/).map((x, i) => <T key={i} size={16} lh={26} selectable>{x}</T>)}
         </View>
       )}
+      {children}
       {others.length ? <><SectionTitle>Other policies</SectionTitle><Group>{others.map((x, i) => <LinkRow key={x.id} href={`/settings/policy/${x.slug}`} title={x.title} body={x.subtitle} last={i === others.length - 1} />)}</Group></> : null}
     </SettingsPage>
   );

@@ -24,11 +24,19 @@ export default function StudioScreen() {
   const { type, draft, scheduled } = useLocalSearchParams<Params>(); const router = useRouter();
   const { status, me } = useAuth();
   if (!isKind(type)) return <Page title="Create"><Empty icon={ImageIcon} title="That is not something you can create" action={{ label: 'Create a post', onPress: () => router.replace('/create/post' as any) }} /></Page>;
-  if (status === 'loading' || (status === 'authed' && !me)) return <Loading />;
+  if (status === 'loading') return <Loading />;
+  // Signed in but the profile request failed: say so and let them retry instead of showing a skeleton for ever.
+  if (status === 'authed' && !me) return <NoProfile />;
   if (status === 'guest') return <Page title={CONFIG[type].title}><Empty icon={Lock} title="Log in to create" body="You need an account to share on INFLIQ." action={{ label: 'Log in', onPress: () => router.push('/login' as any) }} /></Page>;
   if (type === 'verified_voice' && !me!.isVerified) return <Page title="Verified voice"><Empty icon={ShieldCheck} title="Verified accounts only" body="Verified voice is for accounts we have confirmed, so readers know who is speaking." action={{ label: 'Apply for verification', onPress: () => router.push('/settings/verified' as any) }} /></Page>;
   const id = draft ?? scheduled;
   return id ? <OpenSaved key={id} kind={type} id={id} source={draft ? 'draft' : 'scheduled'} /> : <Studio key={type} kind={type} />;
+}
+
+function NoProfile() {
+  const refresh = useAuth((s) => s.refreshMe); const [busy, setBusy] = useState(false);
+  if (busy) return <Loading />;
+  return <Page title="Create"><ErrorState error={new Error('Your profile could not be loaded, so you cannot create yet.')} onRetry={() => { setBusy(true); void refresh().finally(() => setBusy(false)); }} /></Page>;
 }
 
 function Loading() {
@@ -42,7 +50,7 @@ function OpenSaved({ kind, id, source }: { kind: Kind; id: string; source: 'draf
   const open = (s.draftId ?? s.scheduledId) === id;
   const [conflict, setConflict] = useState(!open && s.dirty);
   const q = useQuery({
-    queryKey: ['open-saved', source, id], enabled: !open && !conflict, gcTime: 0, staleTime: Infinity, retry: 1,
+    queryKey: ['open-saved', source, id], enabled: !open && !conflict, gcTime: 0, staleTime: Infinity,
     queryFn: async () => {
       const list = source === 'draft' ? (await api.posts.drafts()).drafts : (await api.posts.scheduled()).posts;
       const p = list.find((x) => x.id === id);

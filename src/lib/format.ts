@@ -3,8 +3,12 @@ export function compact(n: number | string | null | undefined): string {
   if (v < 1000) return String(v);
   return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
 }
+const valid = (iso?: string | null): iso is string => !!iso && !Number.isNaN(Date.parse(iso));
+export function longDate(iso?: string | null, month: 'long' | 'short' = 'long'): string {
+  return valid(iso) ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month, day: 'numeric' }) : '';
+}
 export function timeAgo(iso?: string | null): string {
-  if (!iso) return '';
+  if (!valid(iso)) return '';
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 60) return 'now';
   if (s < 3600) return `${Math.floor(s / 60)}m`;
@@ -24,6 +28,6 @@ export function bytes(n: number): string {
   return `${(n / 1024 ** 3).toFixed(2)} GB`;
 }
 export function dateTime(iso?: string | null): string {
-  return iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  return valid(iso) ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
 }
 export const plural = (n: number, one: string, many = `${one}s`) => `${compact(n)} ${n === 1 ? one : many}`;

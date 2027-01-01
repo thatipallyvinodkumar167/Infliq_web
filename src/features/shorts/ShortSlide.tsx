@@ -21,9 +21,11 @@ type Burst = { id: number; x: number; y: number };
 type Props = {
   post: Post; active: boolean; near: boolean; eager?: boolean; stage: { w: number; h: number }; mobile: boolean; commentsOpen: boolean;
   onComments: () => void; onMore: () => void; onNext: () => void;
+  /** This short has been playing smoothly for a moment, so the next one may start loading. */
+  onSettled: (id: string) => void;
 };
 
-export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, stage, mobile, commentsOpen, onComments, onMore, onNext }: Props) {
+export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, stage, mobile, commentsOpen, onComments, onMore, onNext, onSettled }: Props) {
   const { c } = useTheme();
   const act = usePostActions();
   const { muted, toggle } = useSound();
@@ -45,6 +47,11 @@ export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, 
   const spinner = useDelayed(active && buffering && usable && !failed, 350);
   const paused = useDelayed(active && !playing && !buffering && !failed, 250);
   useRecordView(post.id, active && playing);
+  useEffect(() => {
+    if (!active || !playing || buffering) return;
+    const t = setTimeout(() => onSettled(post.id), 1500);
+    return () => clearTimeout(t);
+  }, [active, playing, buffering, post.id, onSettled]);
 
   const togglePlay = useCallback(() => {
     const v = player.current?.el;
@@ -113,7 +120,7 @@ export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, 
         {near && usable && !failed ? (
           <div style={layer}>
             <VideoPlayer
-              key={attempt} ref={player} hls={media!.hls_url} src={media!.cdn_url} active={active} preload loop fit={cover ? 'cover' : 'contain'} background="transparent"
+              key={attempt} ref={player} hls={media!.hls_url} src={media!.cdn_url} active={active} preload loop lean fit={cover ? 'cover' : 'contain'} background="transparent"
               label={post.caption ? `Short: ${post.caption.slice(0, 80)}` : 'Short video'} onRatio={setRatio} onBuffering={setBuffering} onPlaying={(p) => { setPlaying(p); if (p) setStarted(true); }} onError={() => setFailed(true)}
             />
           </div>

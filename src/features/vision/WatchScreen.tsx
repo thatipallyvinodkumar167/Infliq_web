@@ -9,7 +9,7 @@ import { usePostActions } from '@/api/usePostActions';
 import type { Chapter, VisionVideo } from '@/api/types';
 import { Comments } from '@/features/comments/Comments';
 import { PostMenu } from '@/features/feed/PostMenu';
-import { compact, duration, plural } from '@/lib/format';
+import { compact, duration, plural, longDate } from '@/lib/format';
 import { useLayout, useTheme } from '@/theme';
 import { Avatar, Button, Empty, ErrorState, FingerHeartIcon, RepostIcon, SectionTitle, Skeleton, T, Tap, Toggle, Username } from '@/ui';
 import { FollowButton, useStats } from '@/ui/FollowButton';
@@ -98,7 +98,7 @@ function Details({ video, sec, onSeek }: { video: VisionVideo; sec: number; onSe
   const { data: stats } = useStats(video.author?.id);
   const [menu, setMenu] = useState(false);
   const wait = !post;
-  const date = new Date(video.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  const date = longDate(video.createdAt);
   return (
     <View style={{ gap: 16, paddingTop: 18 }}>
       <T size={isMobile ? 19 : 23} weight="bold" role="heading" aria-level={1} style={{ overflowWrap: 'anywhere' } as any}>{visionTitle(video)}</T>

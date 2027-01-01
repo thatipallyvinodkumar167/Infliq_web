@@ -6,7 +6,8 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000, gcTime: 10 * 60_000, refetchOnWindowFocus: false,
-      retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500),
+      // A timed-out request already made the person wait 15 seconds: show the error instead of trying again.
+      retry: (n, e) => n < 2 && !(e instanceof ApiError && (e.code === 'TIMEOUT' || (e.status >= 400 && e.status < 500))),
     },
   },
 });

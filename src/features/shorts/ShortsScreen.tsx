@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { loadHls } from '@/video/VideoPlayer';
 import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -16,6 +17,9 @@ import { ShortSlide } from './ShortSlide';
 const Comments = React.lazy(() => import('@/features/comments/Comments').then((m) => ({ default: m.Comments })));
 const PostMenu = React.lazy(() => import('@/features/feed/PostMenu').then((m) => ({ default: m.PostMenu })));
 const PANEL = 400;
+
+// Fetch the streaming library while the feed request is still in flight.
+void loadHls().catch(() => {});
 
 export default function ShortsScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -55,6 +59,7 @@ function Feed({ startId }: { startId?: string }) {
   const target = useRef(0);
   const [comments, setComments] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [settledId, setSettledId] = useState<string>();
   const current: Post | undefined = items[index];
 
   const placed = useRef(false);
@@ -133,7 +138,7 @@ function Feed({ startId }: { startId?: string }) {
           const d = Math.abs(i - index);
           return (
             <section key={p.id} inert={i !== index} aria-label={`Short by ${p.author?.username ?? 'Ghost Note'}`} style={{ height: '100%', scrollSnapAlign: 'start', scrollSnapStop: 'always', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {d <= 3 ? <ShortSlide post={p} active={i === index} near={d <= 1} eager={d <= 2} stage={stage} mobile={isMobile} commentsOpen={comments && i === index} onComments={openComments} onMore={openMenu} onNext={next} /> : null}
+              {d <= 3 ? <ShortSlide post={p} active={i === index} near={i === index || (i === index + 1 && settledId === current?.id)} eager={d <= 1} stage={stage} mobile={isMobile} commentsOpen={comments && i === index} onComments={openComments} onMore={openMenu} onNext={next} onSettled={setSettledId} /> : null}
             </section>
           );
         })}
