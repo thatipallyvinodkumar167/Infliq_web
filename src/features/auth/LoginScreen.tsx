@@ -90,8 +90,8 @@ export default function LoginScreen() {
     <AuthLayout title="Log in" subtitle="Good to see you again." hero>
       <Form label="Log in">
         <FormError>{error}</FormError>
-        <Field label="Username, email or mobile" icon={AtSign} value={id} onChangeText={(v) => { setId(v); setMissing({}); }} autoCapitalize="none" autoCorrect={false} autoComplete="username" error={missing.id} onSubmitEditing={submit} />
-        <Field label="Password" icon={KeyRound} secret value={password} onChangeText={(v) => { setPassword(v); setMissing({}); }} autoComplete="current-password" error={missing.password} hint={caps ? 'Caps Lock is on.' : undefined} onSubmitEditing={submit} />
+        <Field label="Username, email or mobile" placeholder="Enter username, email or mobile" icon={AtSign} value={id} onChangeText={(v) => { setId(v); setMissing({}); }} autoCapitalize="none" autoCorrect={false} autoComplete="username" error={missing.id} onSubmitEditing={submit} />
+        <Field label="Password" placeholder="Enter your password" icon={KeyRound} secret value={password} onChangeText={(v) => { setPassword(v); setMissing({}); }} autoComplete="current-password" error={missing.password} hint={caps ? 'Caps Lock is on.' : undefined} onSubmitEditing={submit} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <Checkbox checked={remember} onChange={setRemember} label="Remember me" /><TextLink href="/forgot-password">Forgot password?</TextLink>
         </View>
