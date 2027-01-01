@@ -14,7 +14,7 @@ import { linkTo, recordView, stillOf, useOpened } from '@/features/feed/lib';
 import { RichText } from '@/features/feed/RichText';
 import { plural, timeAgo } from '@/lib/format';
 import { DarkZone, font, gradients, useLayout, useTheme } from '@/theme';
-import { Avatar, Empty, ErrorState, FingerHeartIcon, IconButton, Img, mediaThumb, Spinner, T, Tap, toast, Username } from '@/ui';
+import { Avatar, Empty, ErrorState, BurstOnLike, FingerHeartIcon, IconButton, Img, LikePop, mediaThumb, Spinner, T, Tap, toast, Username } from '@/ui';
 import { AvatarLink } from '@/features/feed/AvatarLink';
 import { FollowButton, useStats } from '@/ui/FollowButton';
 import { useSound, VideoPlayer, type VideoHandle } from '@/video/VideoPlayer';
@@ -188,6 +188,7 @@ function Player({ group, start, w, h, framed, onNextGroup, onPrevGroup, hasPrevG
             </View>
           ) : <ReplyBar key={cur.id} story={cur} onFocus={setTyping} onLike={() => act.toggleLike(cur)} onShare={() => { void act.share(cur, linkTo(cur)); }} />}
         </View>
+        <BurstOnLike key={`burst-${cur.id}`} on={!!cur.isLiked} size={98} />
       </View>
       {framed ? <>{i > 0 || hasPrevGroup ? arrow('left', 'Previous story', prev) : null}{arrow('right', i < items.length - 1 || hasNextGroup ? 'Next story' : 'Finish', next)}</> : null}
       <Suspense fallback={null}>
@@ -246,7 +247,7 @@ function ReplyBar({ story, onFocus, onLike, onShare }: { story: Story; onFocus: 
           {text.trim() ? <IconButton size={36} label="Send reply" bg={c.primary} disabled={busy} onPress={send} icon={<SendHorizontal size={17} color="#fff" />} /> : null}
         </View>
       )}
-      <IconButton size={42} label={story.isLiked ? 'Unlike story' : 'Like story'} onPress={onLike} icon={<FingerHeartIcon size={25} color={story.isLiked ? c.like : '#fff'} />} />
+      <IconButton size={42} label={story.isLiked ? 'Unlike story' : 'Like story'} onPress={onLike} icon={<LikePop on={!!story.isLiked}><FingerHeartIcon size={25} color={story.isLiked ? c.like : '#fff'} /></LikePop>} />
       <IconButton size={42} label="Share story" onPress={onShare} icon={<Send size={22} color="#fff" />} />
     </View>
   );

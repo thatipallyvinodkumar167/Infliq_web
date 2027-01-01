@@ -11,7 +11,7 @@ import { useAuth, useGate } from '@/auth/store';
 import { RichText } from '@/features/feed/RichText';
 import { compact, dateTime, plural, timeAgo } from '@/lib/format';
 import { font, useTheme } from '@/theme';
-import { Avatar, Button, Confirm, Empty, ErrorState, FingerHeartIcon, IconButton, LoadMore, MenuDialog, Skeleton, Spinner, T, Tap, toast, Username } from '@/ui';
+import { Avatar, Button, Confirm, Empty, ErrorState, FingerHeartIcon, IconButton, LikePop, LoadMore, MenuDialog, Skeleton, Spinner, T, Tap, toast, Username } from '@/ui';
 import { AvatarLink } from '@/features/feed/AvatarLink';
 import { ReportDialog } from '@/features/feed/ReportDialog';
 
@@ -155,7 +155,7 @@ function Item({ comment: x, small, onLike, onReply, onMenu, postAuthorId }: Item
         )}
       </View>
       <Tap disabled={pending} aria-label={x.isLiked ? 'Unlike comment' : 'Like comment'} aria-pressed={x.isLiked} onPress={() => onLike(x)} style={{ alignItems: 'center', width: 34, height: 42, justifyContent: 'center', borderRadius: 12, gap: 1 }}>
-        <FingerHeartIcon size={17} color={x.isLiked ? c.like : c.text2} />{n ? <T size={11.5} weight="medium" color={x.isLiked ? c.like : c.text2}>{compact(n)}</T> : null}
+        <LikePop on={!!x.isLiked}><FingerHeartIcon size={17} color={x.isLiked ? c.like : c.text2} /></LikePop>{n ? <T size={11.5} weight="medium" color={x.isLiked ? c.like : c.text2}>{compact(n)}</T> : null}
       </Tap>
     </View>
   );

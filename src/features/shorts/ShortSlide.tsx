@@ -5,7 +5,7 @@ import { usePostActions } from '@/api/usePostActions';
 import type { Post } from '@/api/types';
 import { compact, duration } from '@/lib/format';
 import { useTheme } from '@/theme';
-import { Avatar, Button, CommentIcon, FingerHeartIcon, RepostIcon, ReshareIcon, T, Tap, Username, mediaThumb } from '@/ui';
+import { Avatar, Button, CommentIcon, FingerHeartIcon, LikeBurst, LikePop, RepostIcon, ReshareIcon, T, Tap, Username, mediaThumb } from '@/ui';
 import { FollowButton } from '@/ui/FollowButton';
 import { Backdrop, Poster, fits } from '@/video/Backdrop';
 import { RichText, withTags } from '@/video/RichText';
@@ -16,7 +16,7 @@ import { VideoPlayer, useSound, type VideoHandle } from '@/video/VideoPlayer';
 
 const TAB_BAR = 'calc(58px + env(safe-area-inset-bottom))';
 const layer = { position: 'absolute', inset: 0 } as const;
-type Burst = { id: number; x: number; y: number };
+type Burst = { id: number; x?: number; y?: number };
 
 type Props = {
   post: Post; active: boolean; near: boolean; eager?: boolean; stage: { w: number; h: number }; mobile: boolean; commentsOpen: boolean;
@@ -63,6 +63,12 @@ export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, 
   }, []);
   const toggleSound = () => { toggle(); setFlash({ id: Date.now(), kind: 'sound' }); };
   const like = () => act.toggleLike(post);
+  // Each new like bursts: where the video was double-tapped, otherwise in the middle.
+  const liked = !!post.isLiked; const wasLiked = useRef(liked); const spot = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (liked && !wasLiked.current && active) { const at = spot.current; setBursts((b) => [...b.slice(-5), { id: Date.now(), ...at }]); }
+    spot.current = null; wasLiked.current = liked;
+  }, [liked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (!active) player.current?.seek(0); }, [active]);
   // The player is gone once the slide is far away, so the poster has to come back.
@@ -98,15 +104,14 @@ export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, 
     tap.current.at = now;
     if (tap.current.t) { clearTimeout(tap.current.t); tap.current.t = null; }
     if (double) {
-      setBursts((b) => [...b.slice(-5), { id: now, x, y }]);
-      if (!post.isLiked) like();
+      if (post.isLiked) setBursts((b) => [...b.slice(-5), { id: now, x, y }]); else { spot.current = { x, y }; like(); }
     } else tap.current.t = setTimeout(togglePlay, 240);
   };
 
   const iconColor = mobile ? '#fff' : c.text;
   const rail = (
     <Rail mobile={mobile}>
-      <Action mobile={mobile} label={post.isLiked ? 'Unlike' : 'Like'} pressed={!!post.isLiked} count={post.hideLikeCount ? null : post.likesCount} onPress={like} icon={<FingerHeartIcon size={27} color={post.isLiked ? c.like : iconColor} />} />
+      <Action mobile={mobile} label={post.isLiked ? 'Unlike' : 'Like'} pressed={!!post.isLiked} count={post.hideLikeCount ? null : post.likesCount} onPress={like} icon={<LikePop on={!!post.isLiked}><FingerHeartIcon size={27} color={post.isLiked ? c.like : iconColor} /></LikePop>} />
       <Action mobile={mobile} label="Comments" pressed={commentsOpen} count={post.commentsDisabled ? null : post.commentsCount} onPress={onComments} icon={<CommentIcon size={27} color={commentsOpen && !mobile ? c.primaryText : iconColor} />} />
       <Action mobile={mobile} label={post.isReposted ? 'Undo repost' : 'Repost'} pressed={!!post.isReposted} count={post.repostsCount} onPress={() => act.toggleRepost(post)} icon={<RepostIcon size={29} color={post.isReposted ? c.success : iconColor} />} />
       <Action mobile={mobile} label="Share" count={post.hideShareCount ? null : post.sharesCount} onPress={() => void act.share(post, `/shorts?id=${post.id}`)} icon={<ReshareIcon size={27} color={iconColor} />} />
@@ -133,7 +138,7 @@ export const ShortSlide = memo(function ShortSlide({ post, active, near, eager, 
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '46%', pointerEvents: 'none', background: 'linear-gradient(to top, rgba(4,5,12,0.82), rgba(4,5,12,0.38) 45%, transparent)' }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 110, pointerEvents: 'none', background: 'linear-gradient(to bottom, rgba(4,5,12,0.42), transparent)' }} />
 
-        {bursts.map((b) => <Heart key={b.id} {...b} color={c.like} onDone={() => setBursts((all) => all.filter((x) => x.id !== b.id))} />)}
+        {bursts.map((b) => <LikeBurst key={b.id} size={98} at={b.x === undefined ? undefined : { x: b.x, y: b.y! }} onDone={() => setBursts((all) => all.filter((x) => x.id !== b.id))} />)}
         {spinner ? <Centre><ActivityIndicator size="large" color="#fff" aria-label="Buffering" /></Centre> : paused ? <Centre><Glyph><Play size={34} color="#fff" fill="#fff" /></Glyph></Centre> : flash ? (
           <Centre key={flash.id}><Fade onDone={() => setFlash(null)}><Glyph>{flash.kind === 'play' ? <Play size={34} color="#fff" fill="#fff" /> : muted ? <VolumeX size={32} color="#fff" /> : <Volume2 size={32} color="#fff" />}</Glyph></Fade></Centre>
         ) : null}
@@ -211,12 +216,6 @@ function useOnce(frames: Keyframe[], ms: number, onDone: () => void) {
 }
 function Fade({ children, onDone }: { children: React.ReactNode; onDone: () => void }) {
   return <div ref={useOnce([{ opacity: 1, transform: 'scale(0.8)' }, { opacity: 0, transform: 'scale(1.25)' }], 520, onDone)}>{children}</div>;
-}
-function Heart({ x, y, id, color, onDone }: Burst & { color: string; onDone: () => void }) {
-  const tilt = (id % 41) - 20;
-  const at = (dy: number, s: number) => `translate(-50%, calc(-50% - ${dy}px)) rotate(${tilt}deg) scale(${s})`;
-  const ref = useOnce([{ opacity: 0, transform: at(0, 0.3) }, { opacity: 1, transform: at(0, 1.2), offset: 0.2 }, { opacity: 1, transform: at(0, 1), offset: 0.5 }, { opacity: 0, transform: at(130, 1.3) }], 950, onDone);
-  return <div ref={ref} aria-hidden style={{ position: 'absolute', left: x, top: y, pointerEvents: 'none', filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.4))' }}><FingerHeartIcon size={104} color={color} /></div>;
 }
 
 /** Thin progress line that grows on hover and can be dragged. Drawn outside React so playback never re-renders the slide. */

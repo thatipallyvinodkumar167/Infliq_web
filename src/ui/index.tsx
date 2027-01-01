@@ -13,6 +13,7 @@ import { VerifiedIcon } from './icons';
 export { T } from './Text';
 export { toast } from './toast';
 export * from './icons';
+export { BurstOnLike, LikeBurst, LikePop } from './LikeMotion';
 
 type PState = { pressed: boolean; hovered?: boolean; focused?: boolean };
 /** Pressable with hover, press and keyboard-focus feedback. Pass `href` for a real <a> (new-tab and middle-click work); never wrap it in <Link asChild>. */

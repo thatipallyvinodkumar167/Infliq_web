@@ -6,7 +6,7 @@ import type { Media, Post } from '@/api/types';
 import { duration } from '@/lib/format';
 import { usePageVisible } from '@/lib/usePageVisible';
 import { gradients, useTheme } from '@/theme';
-import { FingerHeartIcon, IconButton, T } from '@/ui';
+import { IconButton, LikeBurst, T } from '@/ui';
 import { useInView } from '@/video/useInView';
 import { useSound, VideoPlayer } from '@/video/VideoPlayer';
 import { clampRatio, isGhost, MIN_RATIO, ratioOf, reducedMotion, rememberRatio, stillOf, useAutoplay, usePlaySlot } from './lib';
@@ -116,7 +116,7 @@ export function PostMedia({ post, fill, rounded = 16, eager, onLike }: { post: P
           {media.map((m, i) => <View key={m.id} style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 6, backgroundColor: i === idx ? '#fff' : 'rgba(255,255,255,0.55)', transitionProperty: 'width', transitionDuration: '160ms' } as any} />)}
         </View>
       </>) : null}
-      {burst ? <div key={burst} aria-hidden onAnimationEnd={() => setBurst(0)} style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', animation: 'iq-burst 900ms ease-out forwards', filter: 'drop-shadow(0 6px 22px rgba(95,3,255,.55))' }}><FingerHeartIcon size={104} color="#fff" /></div> : null}
+      {burst ? <LikeBurst key={burst} size={fill ? 104 : 84} onDone={() => setBurst(0)} /> : null}
     </div>
   );
 }

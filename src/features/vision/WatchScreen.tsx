@@ -11,7 +11,7 @@ import { Comments } from '@/features/comments/Comments';
 import { PostMenu } from '@/features/feed/PostMenu';
 import { compact, duration, plural, longDate } from '@/lib/format';
 import { useLayout, useTheme } from '@/theme';
-import { Avatar, Button, Empty, ErrorState, FingerHeartIcon, RepostIcon, SectionTitle, Skeleton, T, Tap, Toggle, Username } from '@/ui';
+import { Avatar, Button, Empty, ErrorState, BurstOnLike, FingerHeartIcon, LikePop, RepostIcon, SectionTitle, Skeleton, T, Tap, Toggle, Username } from '@/ui';
 import { FollowButton, useStats } from '@/ui/FollowButton';
 import { RichText, withTags } from '@/video/RichText';
 import { cachedVideo, isPlayable, visionTitle } from './data';
@@ -109,7 +109,7 @@ function Details({ video, sec, onSeek }: { video: VisionVideo; sec: number; onSe
           {video.author ? <FollowButton userId={video.author.id} username={video.author.username} /> : null}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Pill label={post?.isLiked ? 'Unlike' : 'Like'} on={!!post?.isLiked} disabled={wait} text={video.hideLikeCount ? 'Like' : compact(post?.likesCount)} onPress={() => post && act.toggleLike(post)} icon={<FingerHeartIcon size={20} color={post?.isLiked ? c.like : c.text} />} />
+          <Pill label={post?.isLiked ? 'Unlike' : 'Like'} on={!!post?.isLiked} disabled={wait} text={video.hideLikeCount ? 'Like' : compact(post?.likesCount)} onPress={() => post && act.toggleLike(post)} icon={<View key={post?.id}><LikePop on={!!post?.isLiked}><FingerHeartIcon size={20} color={post?.isLiked ? c.like : c.text} /></LikePop><BurstOnLike on={!!post?.isLiked} size={52} /></View>} />
           <Pill label={post?.isReposted ? 'Undo repost' : 'Repost'} on={!!post?.isReposted} disabled={wait} text={compact(post?.repostsCount)} onPress={() => post && act.toggleRepost(post)} icon={<RepostIcon size={22} color={post?.isReposted ? c.success : c.text} />} />
           <Pill label={post?.isSaved ? 'Remove from saved' : 'Save'} on={!!post?.isSaved} disabled={wait} text={post?.isSaved ? 'Saved' : 'Save'} onPress={() => post && act.toggleSave(post)} icon={<Bookmark size={19} color={post?.isSaved ? c.primaryText : c.text} fill={post?.isSaved ? c.primaryText : 'none'} />} />
           <Pill label="Share" text={isMobile ? undefined : 'Share'} onPress={() => void act.share({ id: video.id, title: visionTitle(video) }, `/vision/${video.id}`)} icon={<Share2 size={19} color={c.text} />} />

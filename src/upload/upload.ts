@@ -7,8 +7,13 @@ export const LIMITS = { image: 25 * MB, video: 4 * 1024 * MB };
 export const ACCEPT = { image: 'image/jpeg,image/png,image/webp', video: 'video/mp4,video/quicktime,video/webm' };
 /** Above this, video goes up as parallel S3 multipart chunks; below it, one direct PUT. */
 const MULTIPART_FROM = 20 * MB;
-const PART = 10 * MB;
+/** Smaller chunks lose less work on a bad network; very long videos need bigger ones to stay within limits. */
+const partFor = (bytes: number) => (bytes <= 500 * MB ? 5 * MB : 10 * MB);
 const PARALLEL = 4;
+/** A connection that moves no byte for this long is dead, even if the browser has not noticed. */
+const STALL_MS = 60_000;
+/** How long a chunk waits for the connection to come back before the upload stops and can be resumed. */
+const OFFLINE_LIMIT_MS = 10 * 60_000;
 
 export type UploadState = { phase: 'uploading' | 'processing' | 'ready'; progress: number; bytesPerSecond?: number };
 export type Uploaded = { mediaId: string; cdnUrl: string };
@@ -30,19 +35,28 @@ function put(url: string, body: Blob, type: string | null, onBytes: (n: number) 
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     const abort = () => x.abort();
+    let stalled = false; let timer: ReturnType<typeof setTimeout> | undefined;
+    const watch = () => { clearTimeout(timer); timer = setTimeout(() => { stalled = true; x.abort(); }, STALL_MS); };
     x.open('PUT', url);
     if (type) x.setRequestHeader('Content-Type', type);
-    x.upload.onprogress = (e) => onBytes(e.loaded);
+    x.upload.onprogress = (e) => { watch(); onBytes(e.loaded); };
     x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(x.getResponseHeader('ETag') || '') : reject(Object.assign(new Error('Upload was rejected by storage.'), { status: x.status })));
     x.onerror = () => reject(new Error('The connection dropped during upload.'));
-    x.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
-    x.onloadend = () => signal?.removeEventListener('abort', abort);
+    x.onabort = () => reject(stalled ? new Error('The connection stopped during upload.') : new DOMException('Upload cancelled', 'AbortError'));
+    x.onloadend = () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); };
     signal?.addEventListener('abort', abort);
     if (signal?.aborted) return x.abort(), reject(new DOMException('Upload cancelled', 'AbortError'));
+    watch();
     x.send(body);
   });
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Waits, but ends early when the connection returns or the upload is cancelled. */
+const waitForNetwork = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve) => {
+  const done = () => { clearTimeout(t); window.removeEventListener('online', done); signal?.removeEventListener('abort', done); resolve(); };
+  const t = setTimeout(done, ms);
+  window.addEventListener('online', done); signal?.addEventListener('abort', done);
+});
 
 type Resume = { mediaId: string; cdnUrl: string; part: number; total: number; done: Record<number, string>; at: number };
 const resumeKey = (f: File) => `upload.${f.name}.${f.size}.${f.lastModified}`;
@@ -53,7 +67,7 @@ async function multipart(file: File, o: Opts, report: (sent: number) => void): P
   if (r && Date.now() - r.at > 20 * 3600_000) r = null;
   const urls = new Map<number, string>();
   if (!r) {
-    const init = await api.media.initMultipart(file.type, file.size, PART);
+    const init = await api.media.initMultipart(file.type, file.size, partFor(file.size));
     r = { mediaId: init.mediaId, cdnUrl: init.cdnUrl, part: init.partSizeBytes, total: init.totalParts, done: {}, at: Date.now() };
     init.partUrls.forEach((p) => urls.set(p.partNumber, p.uploadUrl));
     storage.set(key, JSON.stringify(r));
@@ -70,29 +84,41 @@ async function multipart(file: File, o: Opts, report: (sent: number) => void): P
   const signal = o.signal ? AbortSignal.any([o.signal, stop.signal]) : stop.signal;
   const worker = async () => {
     for (let n = todo.shift(); n; n = todo.shift()) {
+      let refusals = 0; let lostAt = 0;
       for (let attempt = 0; ; attempt++) {
         try {
           const url = urls.get(n) ?? (await api.media.partUrl(s.mediaId, n)).uploadUrl;
           const eTag = await put(url, slice(n), null, (b) => { live[n!] = b; tick(); }, signal);
-          if (!eTag) throw new Error('Storage did not confirm the chunk (missing ETag).');
+          if (!eTag) throw Object.assign(new Error('Storage did not confirm the chunk (missing ETag).'), { status: 500 });
           s.done[n] = eTag; storage.set(key, JSON.stringify(s));
           break;
         } catch (e) {
           live[n] = 0; tick(); urls.delete(n); // presigned URL may have expired: sign again
-          if (signal.aborted || attempt >= 4) throw e;
-          await wait(Math.min(15_000, 800 * 2 ** attempt) * (0.7 + Math.random() * 0.6));
+          if (signal.aborted) throw e;
+          // An answer from the server counts as a failed try. No answer means no connection, so wait for it.
+          if ((e as { status?: number }).status) { if (++refusals >= 5) throw e; }
+          else { lostAt ||= Date.now(); if (Date.now() - lostAt > OFFLINE_LIMIT_MS) throw e; }
+          await waitForNetwork(Math.min(15_000, 800 * 2 ** Math.min(attempt, 5)) * (0.7 + Math.random() * 0.6), signal);
+          if (signal.aborted) throw new DOMException('Upload cancelled', 'AbortError');
         }
       }
     }
   };
   try {
     await Promise.all(Array.from({ length: Math.min(PARALLEL, todo.length) }, worker));
-    try {
-      await api.media.completeMultipart(s.mediaId, Object.entries(s.done).map(([n, eTag]) => ({ partNumber: +n, eTag })).sort((a, b) => a.partNumber - b.partNumber));
-    } catch (e) {
-      // The first "complete" may have succeeded with its reply lost; the retry then gets a 404 for an upload that is fine.
-      const m = await api.media.status(s.mediaId).catch(() => null);
-      if (m?.media.status !== 'processing' && m?.media.status !== 'ready') throw e;
+    const parts = Object.entries(s.done).map(([n, eTag]) => ({ partNumber: +n, eTag })).sort((x, y) => x.partNumber - y.partNumber);
+    for (const since = Date.now(); ; ) {
+      try {
+        await api.media.completeMultipart(s.mediaId, parts);
+        break;
+      } catch (e) {
+        // The first "complete" may have succeeded with its reply lost; the retry then gets a 404 for an upload that is fine.
+        const m = await api.media.status(s.mediaId).catch(() => null);
+        if (m?.media.status === 'processing' || m?.media.status === 'ready') break;
+        // Every chunk is already there, so a dropped connection is worth waiting for.
+        if ((e as { status?: number }).status || signal.aborted || Date.now() - since > OFFLINE_LIMIT_MS) throw e;
+        await waitForNetwork(4000, signal);
+      }
     }
     storage.remove(key);
     return { mediaId: s.mediaId, cdnUrl: s.cdnUrl };

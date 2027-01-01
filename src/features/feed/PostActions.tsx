@@ -7,7 +7,7 @@ import type { Post, Reaction } from '@/api/types';
 import { usePostActions } from '@/api/usePostActions';
 import { compact, plural } from '@/lib/format';
 import { useTheme } from '@/theme';
-import { CommentIcon, FingerHeartIcon, postHref, RepostIcon, ReshareIcon, T, Tap } from '@/ui';
+import { CommentIcon, FingerHeartIcon, LikePop, postHref, RepostIcon, ReshareIcon, T, Tap } from '@/ui';
 import { useIsMine, useOpened, useReaction } from './lib';
 import { Motion } from './motion';
 
@@ -37,7 +37,7 @@ export function ReactionRow({ post, onPicked, size = 24 }: { post: Post; onPicke
 
 function LikeButton({ post, count, onCount }: { post: Post; count: string | null; onCount: () => void }) {
   const { c } = useTheme(); const r = useReaction(post);
-  const [open, setOpen] = useState(false); const [pop, setPop] = useState(0);
+  const [open, setOpen] = useState(false);
   const wait = useRef<ReturnType<typeof setTimeout> | null>(null); const box = useRef<HTMLDivElement>(null);
   const later = (fn: () => void, ms: number) => { if (wait.current) clearTimeout(wait.current); wait.current = setTimeout(fn, ms); };
   useEffect(() => () => { if (wait.current) clearTimeout(wait.current); }, []);
@@ -54,14 +54,14 @@ function LikeButton({ post, count, onCount }: { post: Post; count: string | null
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') later(() => setOpen(true), 480); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') later(() => setOpen(false), 220); }}>
       {open ? (
         <div style={{ position: 'absolute', bottom: '100%', left: -4, paddingBottom: 8, zIndex: 10, animation: 'iq-rise 160ms ease-out' }}>
-          <View style={{ backgroundColor: c.card, borderRadius: 40, borderWidth: 1, borderColor: c.hairline, padding: 5, width: 270, boxShadow: `0 10px 30px ${c.shadow}` } as any}><ReactionRow post={post} onPicked={() => { setPop((p) => p + 1); setOpen(false); }} /></View>
+          <View style={{ backgroundColor: c.card, borderRadius: 40, borderWidth: 1, borderColor: c.hairline, padding: 5, width: 270, boxShadow: `0 10px 30px ${c.shadow}` } as any}><ReactionRow post={post} onPicked={() => setOpen(false)} /></View>
         </div>
       ) : null}
       <Tap aria-label={cur ? `Remove ${cur.label.toLowerCase()} reaction` : post.isLiked ? 'Unlike' : 'Like'} aria-pressed={on} delayLongPress={350} onLongPress={() => setOpen(true)}
-        onPress={() => { if (wait.current) clearTimeout(wait.current); setOpen(false); r.press(); if (!on) setPop((p) => p + 1); }}
+        onPress={() => { if (wait.current) clearTimeout(wait.current); setOpen(false); r.press(); }}
         {...({ onKeyDown: (e: any) => { if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); } } } as any)}
         style={{ height: 40, paddingHorizontal: 8, borderRadius: 20, justifyContent: 'center' }}>
-        <div key={pop} style={{ display: 'flex', animation: pop ? 'iq-pop 320ms ease-out' : undefined }}>{cur ? cur.icon(24, cur.color) : <FingerHeartIcon size={24} color={post.isLiked ? c.like : c.text} />}</div>
+        <LikePop on={on}>{cur ? cur.icon(24, cur.color) : <FingerHeartIcon size={24} color={post.isLiked ? c.like : c.text} />}</LikePop>
       </Tap>
       {count ? <Tap aria-label={`See who liked this, ${count}`} onPress={onCount} style={{ height: 32, justifyContent: 'center', paddingHorizontal: 4, marginLeft: -5, borderRadius: 8 }}><T size={14} weight="medium" color={on ? c.like : c.text}>{count}</T></Tap> : null}
     </div>
