@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "INFLIQ",
+    "slug": "infliq-web",
+    "version": "1.0.0",
+    "scheme": "infliqweb",
+    "icon": "./assets/brand/icon.png",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["web"],
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [["expo-router", { "asyncRoutes": { "web": true, "default": "development" } }], "expo-font", "expo-image"]
+  }
+}
