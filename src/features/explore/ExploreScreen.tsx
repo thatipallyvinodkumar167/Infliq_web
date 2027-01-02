@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { barStyle } from '@/shell/Backdrop';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -63,7 +64,7 @@ export default function ExploreScreen() {
     </Page>
   );
 }
-const Backdrop = () => { const { c } = useTheme(); return <View style={{ position: 'absolute', left: 0, right: 0, top: -12, bottom: 0, backgroundColor: c.bg }} />; };
+const Backdrop = () => <View style={{ position: 'absolute', left: 0, right: 0, top: -12, bottom: 0, ...barStyle }} />;
 
 function Recent({ items, onPick, onRemove, onClear }: { items: string[]; onPick: (s: string) => void; onRemove: (s: string) => void; onClear: () => void }) {
   const { c } = useTheme(); const { isMobile } = useLayout();

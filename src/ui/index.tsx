@@ -6,6 +6,7 @@ import { Link, useRouter } from 'expo-router';
 import { ArrowLeft, ChevronRight, Eye, EyeOff, Play, User, X, Copy, type LucideIcon } from 'lucide-react-native';
 import { gradients, radius, useLayout, useTheme } from '@/theme';
 import type { Post, UserSummary } from '@/api/types';
+import { errorMessage } from '@/api/client';
 import { compact } from '@/lib/format';
 import { T } from './Text';
 import { VerifiedIcon } from './icons';
@@ -223,7 +224,7 @@ export function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; t
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
     <View role="alert" style={{ alignItems: 'center', padding: 40, gap: 12 }}>
-      <T weight="semibold" align="center">{(error as Error)?.message || 'This could not be loaded.'}</T>
+      <T weight="semibold" align="center">{error ? errorMessage(error) : 'This could not be loaded.'}</T>
       {onRetry ? <Button title="Try again" variant="secondary" size="sm" onPress={onRetry} style={{ alignSelf: 'center' }} /> : null}
     </View>
   );

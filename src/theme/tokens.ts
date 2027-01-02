@@ -1,11 +1,11 @@
 /** INFLIQ design tokens (from the Figma Mobile-Light / Mobile-Dark variables), extended for desktop web. */
 export const light = {
-  bg: '#FFFFFF', subtle: '#F9FAFB', card: '#FFFFFF', elevated: '#F3F4F6', hover: '#F2F1F7',
-  border: '#D0D5DD', hairline: '#EAECF0',
-  text: '#101828', text2: '#667085', muted: '#667085',
+  bg: '#FFFFFF', subtle: '#F9FAFB', card: '#FFFFFF', elevated: '#EAE4FA', hover: '#EFEAFB',
+  border: '#D0D5DD', hairline: '#E6E0F4',
+  text: '#101828', text2: '#5B6478', muted: '#5B6478',
   primary: '#5F03FF', primaryPressed: '#4B02CC', primarySoft: '#F1EAFF', primaryText: '#5F03FF', onPrimary: '#FFFFFF',
   like: '#FF3B5C', success: '#067647', danger: '#D92D20', warning: '#B54708',
-  overlay: 'rgba(12,14,28,0.62)', skeleton: '#EEF0F4', shadow: 'rgba(16,24,40,0.10)',
+  overlay: 'rgba(12,14,28,0.62)', skeleton: '#E9E3F8', shadow: 'rgba(16,24,40,0.10)',
 };
 export type Palette = typeof light;
 export const dark: Palette = {

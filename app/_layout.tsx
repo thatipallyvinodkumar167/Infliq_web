@@ -8,6 +8,7 @@ import { reloadForChunk } from '@/lib/lazy';
 import { PageBoundary, PageProblem } from '@/shell/PageBoundary';
 import { Shell } from '@/shell/Shell';
 import { ThemeProvider } from '@/theme';
+import { MotionHost } from '@/ui/Motion';
 import { Toaster } from '@/ui/toast';
 
 /** Last resort, when the shell itself fails. Page crashes are caught inside Shell, where the menu stays usable. */
@@ -23,7 +24,7 @@ export default function RootLayout() {
   useEffect(() => { void boot(); }, [boot]);
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider><Shell><Navigator><PageBoundary><Slot /></PageBoundary></Navigator></Shell><Toaster /></ThemeProvider>
+      <ThemeProvider><Shell><Navigator><PageBoundary><Slot /></PageBoundary></Navigator></Shell><MotionHost /><Toaster /></ThemeProvider>
     </QueryClientProvider>
   );
 }

@@ -129,4 +129,6 @@ export const http = {
   del: <T = any>(path: string, body?: unknown) => request<T>('DELETE', path, { body }),
 };
 
-export const errorMessage = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Something went wrong. Please try again.');
+/** Errors raised by the code itself, which mean nothing to a reader. */
+const technical = (e: Error) => e instanceof TypeError || e instanceof SyntaxError || e instanceof ReferenceError || e instanceof RangeError || / data is undefined$/.test(e.message);
+export const errorMessage = (e: unknown) => (e instanceof Error && e.message && !technical(e) ? e.message : 'Something went wrong. Please try again.');

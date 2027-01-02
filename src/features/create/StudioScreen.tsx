@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { barStyle } from '@/shell/Backdrop';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +11,7 @@ import type { Visibility } from '@/api/types';
 import { useAuth } from '@/auth/store';
 import { duration } from '@/lib/format';
 import { useLayout, useTheme } from '@/theme';
+import { celebrate } from '@/ui/Motion';
 import { Button, Card, Chip, Dialog, Empty, ErrorState, Field, IconButton, Page, postHref, Row, Skeleton, T, toast, Toggle } from '@/ui';
 import { ACCEPT, pickFiles } from '@/upload/upload';
 import { acceptFor, CATEGORIES, CONFIG, isKind, MAX_TAGS, parseTags, type Kind } from './config';
@@ -152,6 +154,7 @@ function Studio({ kind }: { kind: Kind }) {
       const processing = s.items.some((i) => i.phase === 'processing');
       const p = await S.publish(kind);
       S.reset(kind);
+      celebrate('published');
       toast.success(`${cfg.done}.${processing ? ' The video is still processing and may take a few minutes to play smoothly.' : ''}`);
       if (!p.cleaned) toast.error('The saved copy could not be removed. Delete it from Drafts and scheduled.');
       const name = useAuth.getState().me?.username;
@@ -175,7 +178,7 @@ function Studio({ kind }: { kind: Kind }) {
 
   return (
     <Page width={1080}>
-      <View style={{ position: 'sticky' as any, top: 0, zIndex: 15, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, marginTop: isMobile ? -12 : -20, marginBottom: 12 }}>
+      <View style={{ position: 'sticky' as any, top: 0, zIndex: 15, ...barStyle, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, marginTop: isMobile ? -12 : -20, marginBottom: 12 }}>
         <IconButton label="Close" bg={c.elevated} onPress={close} icon={<X size={20} color={c.text} />} />
         <T size={isMobile ? 19 : 24} weight="bold" role="heading" aria-level={1} style={{ flex: 1 }} numberOfLines={1}>{s.draftId ? 'Edit draft' : s.scheduledId ? 'Edit scheduled' : cfg.title}</T>
         <Button title={isMobile && pct === null && busy !== 'publish' ? 'Share' : publishTitle} size={isMobile ? 'sm' : 'md'} loading={busy === 'publish'} disabled={pct !== null || !!busy} onPress={publish} />

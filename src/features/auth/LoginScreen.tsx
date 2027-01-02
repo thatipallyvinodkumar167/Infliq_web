@@ -8,6 +8,7 @@ import type { LoginResult, UserSummary } from '@/api/types';
 import { useAuth } from '@/auth/store';
 import { useTheme } from '@/theme';
 import { Button, Field, T, Tap, toast } from '@/ui';
+import { celebrate } from '@/ui/Motion';
 import { AuthLayout } from './AuthLayout';
 import { AccountPicker, Checkbox, Form, FormError, OtpInput, ResendRow, TextLink } from './parts';
 import { cooldownOf, RESEND_SECONDS, safeNext, serverMessage, useCapsLock, useCountdown, withNext } from './util';
@@ -30,6 +31,7 @@ export default function LoginScreen() {
   const accept = async (r: LoginResult) => {
     if (r.accountSelectionRequired && r.selectionToken) return setStep({ at: 'account', token: r.selectionToken, accounts: r.accounts ?? [] });
     if (r.twoFactorRequired && r.challengeToken) { setCode(''); resend.start(RESEND_SECONDS); return setStep({ at: 'code', token: r.challengeToken, sentTo: r.maskedTarget }); }
+    if (r.accessToken && r.refreshToken) celebrate('login', r.user?.name); // Covers the change to Home.
     await finishLogin(r); // AuthLayout then sends signed-in people to `next`.
     if ((r as { restoredFromPendingDeletion?: boolean }).restoredFromPendingDeletion) toast.success('Welcome back. Your scheduled account deletion was cancelled.');
   };

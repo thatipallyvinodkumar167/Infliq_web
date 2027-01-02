@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Backdrop as Glow } from '@/shell/Backdrop';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -45,6 +46,7 @@ export function AuthLayout({ title, subtitle, onBack, children, hero }: { title:
   if (split) {
     return (
       <View style={{ flexDirection: 'row', minHeight: '100vh' as any, backgroundColor: c.bg }}>
+        <Glow />
         <View style={{ flex: 1.12, minWidth: 0 }}>
           <View style={{ position: 'sticky' as any, top: 0, height: '100vh' as any, overflow: 'hidden', backgroundColor: '#13197D', padding: Math.min(64, width * 0.04), justifyContent: 'space-between' }}>
             <Backdrop /><Logo /><Headline size={Math.max(34, Math.min(54, width * 0.034))} />

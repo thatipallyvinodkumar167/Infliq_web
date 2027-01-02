@@ -12,6 +12,7 @@ import { RichText } from '@/features/feed/RichText';
 import { compact, dateTime, plural, timeAgo } from '@/lib/format';
 import { font, useTheme } from '@/theme';
 import { Avatar, Button, Confirm, Empty, ErrorState, FingerHeartIcon, IconButton, LikePop, LoadMore, MenuDialog, Skeleton, Spinner, T, Tap, toast, Username } from '@/ui';
+import { Once, PopWhen } from '@/ui/Motion';
 import { AvatarLink } from '@/features/feed/AvatarLink';
 import { ReportDialog } from '@/features/feed/ReportDialog';
 
@@ -19,6 +20,9 @@ type Sort = 'top' | 'newest';
 type Page = { items: Comment[]; hasMore?: boolean };
 const LIMIT = 20;
 const isTemp = (id: string) => id.startsWith('tmp-');
+/** Comments just saved from here. Their row is drawn again with its real id, and glows once. */
+const justSaved = new Set<string>();
+const entrance = (id: string) => (isTemp(id) ? 'iq-fresh' : justSaved.has(id) ? 'iq-glow' : null);
 const repliesKey = (postId: string, id: string) => ['comments', postId, 'replies', id];
 
 /** Edits every cached list of this post's comments: both sort orders and open reply threads. */
@@ -61,6 +65,7 @@ export function Comments({ postId, postAuthorId, disabled, fill, header, above, 
     bump(postId, 1); setReplyTo(null);
     api.engage.comment(postId, body, parent ?? undefined).then(({ comment }) => {
       const saved = { ...draft, ...comment, author: comment?.author ?? me, repliesCount: comment?.repliesCount ?? 0, isLiked: false };
+      justSaved.add(saved.id); setTimeout(() => justSaved.delete(saved.id), 2000);
       editLists(postId, (l) => (l.some((x) => x.id === tmp) ? l.map((x) => (x.id === tmp ? saved : x)) : l));
       // The thread was not loaded yet, or a fetch replaced the optimistic row.
       if (parent && !queryClient.getQueryData<Comment[]>(repliesKey(postId, parent))?.some((x) => x.id === saved.id)) void queryClient.invalidateQueries({ queryKey: repliesKey(postId, parent) });
@@ -138,7 +143,7 @@ type ItemProps = { onLike: (c: Comment) => void; onReply: (c: Comment) => void; 
 function Item({ comment: x, small, onLike, onReply, onMenu, postAuthorId }: ItemProps & { comment: Comment; small?: boolean }) {
   const { c } = useTheme(); const n = Number(x.likes_count ?? 0); const pending = isTemp(x.id);
   return (
-    <View style={{ flexDirection: 'row', gap: 11, opacity: pending ? 0.6 : 1 }}>
+    <Once name={entrance(x.id)}><View style={{ flexDirection: 'row', gap: 11, opacity: pending ? 0.6 : 1 }}>
       <AvatarLink user={x.author} size={small ? 28 : 36} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -157,7 +162,7 @@ function Item({ comment: x, small, onLike, onReply, onMenu, postAuthorId }: Item
       <Tap disabled={pending} aria-label={x.isLiked ? 'Unlike comment' : 'Like comment'} aria-pressed={x.isLiked} onPress={() => onLike(x)} style={{ alignItems: 'center', width: 34, height: 42, justifyContent: 'center', borderRadius: 12, gap: 1 }}>
         <LikePop on={!!x.isLiked}><FingerHeartIcon size={17} color={x.isLiked ? c.like : c.text2} /></LikePop>{n ? <T size={11.5} weight="medium" color={x.isLiked ? c.like : c.text2}>{compact(n)}</T> : null}
       </Tap>
-    </View>
+    </View></Once>
   );
 }
 
@@ -210,7 +215,7 @@ function Composer({ postId, replyTo, onCancelReply, onSend, autoFocus }: { postI
             onKeyPress={(e: any) => { if (e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
             style={{ height: h, color: c.text, fontFamily: font.regular, fontSize: 15, lineHeight: 22, padding: 0, outlineStyle: 'none', resize: 'none' } as any} />
         </View>
-        <Tap aria-label={replyTo ? 'Post reply' : 'Post comment'} disabled={!ready} onPress={send} hover={c.primaryPressed} style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><SendHorizontal size={19} color="#fff" /></Tap>
+        <PopWhen on={ready}><Tap aria-label={replyTo ? 'Post reply' : 'Post comment'} disabled={!ready} onPress={send} hover={c.primaryPressed} style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><SendHorizontal size={19} color="#fff" /></Tap></PopWhen>
       </View>
     </View>
   );

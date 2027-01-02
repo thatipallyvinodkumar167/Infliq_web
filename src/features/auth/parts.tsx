@@ -5,6 +5,7 @@ import { AtSign, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Sea
 import type { UserSummary } from '@/api/types';
 import { radius, useTheme } from '@/theme';
 import { Avatar, Chip, Dialog, Field, T, Tap, VerifiedIcon } from '@/ui';
+import { Once } from '@/ui/Motion';
 import { countries, type Country } from './countries';
 import { passwordProblem, passwordScore, type UsernameState } from './util';
 
@@ -17,9 +18,9 @@ export function FormError({ children }: { children?: React.ReactNode }) {
   const { c, isDark } = useTheme();
   if (!children) return null;
   return (
-    <View role="alert" style={{ flexDirection: 'row', gap: 10, padding: 13, borderRadius: 14, backgroundColor: isDark ? '#3A1A1F' : '#FEF3F2' }}>
+    <Once name="iq-shake"><View role="alert" style={{ flexDirection: 'row', gap: 10, padding: 13, borderRadius: 14, backgroundColor: isDark ? '#3A1A1F' : '#FEF3F2' }}>
       <CircleAlert size={18} color={c.danger} style={{ marginTop: 1 }} /><T size={14} tone="danger" style={{ flex: 1 }}>{children}</T>
-    </View>
+    </View></Once>
   );
 }
 

@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
+import { barStyle } from '@/shell/Backdrop';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bookmark, Clapperboard, Grid3x3, Lock, Tag, UserX, Ban, type LucideIcon } from 'lucide-react-native';
@@ -86,7 +87,7 @@ function Profile({ username }: { username: string }) {
       ) : checking ? <View style={{ marginTop: 32 }}><GridSkeleton /></View> : (
         <>
           <Highlights user={user} isOwn={isOwn} />
-          <View style={{ position: 'sticky' as any, top: 0, zIndex: 10, backgroundColor: c.bg, marginTop: 20, marginBottom: 12 }}>
+          <View style={{ position: 'sticky' as any, top: 0, zIndex: 10, ...barStyle, marginTop: 20, marginBottom: 12 }}>
             <Tabs tabs={tabs} value={tab} onChange={(k) => router.setParams({ tab: k } as any)} center={!isMobile} />
           </View>
           <View style={{ minHeight: 420 }}>

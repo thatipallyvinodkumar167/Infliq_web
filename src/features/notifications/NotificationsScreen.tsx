@@ -11,6 +11,7 @@ import { useAuth } from '@/auth/store';
 import { timeAgo } from '@/lib/format';
 import { useLayout, useTheme, type Palette } from '@/theme';
 import { Avatar, Button, Chip, Empty, ErrorState, FingerHeartIcon, IconButton, Img, LoadMore, LogoMark, mediaThumb, MenuDialog, Page, postHref, SectionTitle, Skeleton, T, Tap, toast, UserRow } from '@/ui';
+import { Once, RefreshShine } from '@/ui/Motion';
 import { FollowButton } from '@/ui/FollowButton';
 import { useInView } from '@/video/useInView';
 
@@ -103,7 +104,8 @@ export default function NotificationsScreen() {
       {q.isPending ? <Loading /> : q.isError && !q.items.length ? <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         : !q.items.length ? (filter === 'unread' ? <Empty icon={Check} title="You are all caught up" body="New activity will show up here." action={{ label: 'See all', onPress: () => setFilter('all') }} /> : <Empty icon={BellOff} title="No notifications yet" body="When people like, comment or follow you, you will see it here." action={{ label: 'Explore INFLIQ', onPress: () => router.push('/explore' as any) }} />)
         : (<>
-          {q.items.map((n) => { const g = groupOf(n.createdAt); const head = g !== last; last = g; return <React.Fragment key={n.id}>{head ? <View style={{ paddingHorizontal: 16 }}><SectionTitle>{g}</SectionTitle></View> : null}<Item n={n} onRead={() => read(n)} onDelete={() => remove(n)} /></React.Fragment>; })}
+          <RefreshShine on={q.isRefetching} />
+          {q.items.map((n, i) => { const g = groupOf(n.createdAt); const head = g !== last; last = g; return <React.Fragment key={n.id}>{head ? <View style={{ paddingHorizontal: 16 }}><SectionTitle>{g}</SectionTitle></View> : null}<Once name="iq-settle" delay={i < 10 ? i * 45 : 0}><Item n={n} onRead={() => read(n)} onDelete={() => remove(n)} /></Once></React.Fragment>; })}
           {q.isFetchNextPageError ? <ErrorState error={q.error} onRetry={() => void q.fetchNextPage()} /> : <LoadMore enabled={q.hasNextPage} loading={q.isFetchingNextPage} onReach={() => void q.fetchNextPage()} />}
         </>)}
     </Page>

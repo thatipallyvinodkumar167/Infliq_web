@@ -7,6 +7,7 @@ import { api } from '@/api/endpoints';
 import { useAuth } from '@/auth/store';
 import { useTheme } from '@/theme';
 import { Button, Chip, Field, T, toast } from '@/ui';
+import { celebrate } from '@/ui/Motion';
 import { AuthLayout } from './AuthLayout';
 import { INDIA, toE164 } from './countries';
 import { Checkbox, Form, FormError, OtpInput, PasswordStrength, PhoneField, ResendRow, TextLink, UsernameField } from './parts';
@@ -68,6 +69,7 @@ export default function SignupScreen() {
     setBusy(true);
     try {
       const r = await api.auth.register({ name: name.trim(), username, password, confirmPassword: confirm, verificationToken: token, ...(contact.channel === 'email' ? { email: contact.target } : { phone: contact.target }) });
+      if (r.accessToken && r.refreshToken) celebrate('signup', name); // Covers the change to Home.
       await finishLogin(r);
       toast.success(`Welcome to INFLIQ, ${name.trim().split(/\s+/)[0]}`);
     } catch (e) {

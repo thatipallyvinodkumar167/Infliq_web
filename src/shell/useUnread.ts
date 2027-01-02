@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { API_ORIGIN, authFetch } from '@/api/client';
 import { api } from '@/api/endpoints';
 import { queryClient } from '@/api/query';
+import { usePageVisible } from '@/lib/usePageVisible';
+import { ringBell } from '@/ui/Motion';
 import { useAuth } from '@/auth/store';
 
 export const useUnread = () => {
@@ -12,8 +14,10 @@ export const useUnread = () => {
 /** Live badge over SSE. fetch-based because EventSource cannot send the Authorization header. Mount once. */
 export function useUnreadStream() {
   const authed = useAuth((s) => s.status === 'authed');
+  // Only the tab being looked at holds the connection. Browsers allow about six per site on older networks, so a few open tabs could otherwise leave a new one loading forever.
+  const visible = usePageVisible();
   useEffect(() => {
-    if (!authed) return;
+    if (!authed || !visible) return;
     const ac = new AbortController(); let delay = 2000;
     (async () => {
       while (!ac.signal.aborted) {
@@ -28,6 +32,7 @@ export function useUnreadStream() {
             for (const p of parts) {
               const line = p.split('\n').find((l) => l.startsWith('data:')); if (!line) continue;
               const n = JSON.parse(line.slice(5)).unreadCount as number;
+              if (n > (queryClient.getQueryData<number>(['unread']) ?? n)) ringBell();
               if (n > (queryClient.getQueryData<number>(['unread']) ?? n)) void queryClient.invalidateQueries({ queryKey: ['notifications'] });
               queryClient.setQueryData(['unread'], n);
             }
@@ -37,5 +42,5 @@ export function useUnreadStream() {
       }
     })();
     return () => ac.abort();
-  }, [authed]);
+  }, [authed, visible]);
 }

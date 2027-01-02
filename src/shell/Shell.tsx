@@ -6,6 +6,7 @@ import { lazy } from '@/lib/lazy';
 import { useAuth, useGate } from '@/auth/store';
 import { useLayout, useTheme } from '@/theme';
 import { Avatar, Button, Dialog, FeedNavIcon, GlobeNavActiveIcon, GlobeNavIcon, IconButton, LogoMark, MenuDialog, PlayNavIcon, T, Tap, Wordmark } from '@/ui';
+import { Backdrop } from './Backdrop';
 import { isAuthRoute, isImmersive, useOverlays } from './nav';
 import { useConnection } from './useConnection';
 import { useUnread, useUnreadStream } from './useUnread';
@@ -65,6 +66,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const immersive = isImmersive(path);
   return (
     <View style={{ flex: 1, flexDirection: 'row', minHeight: '100vh' as any, backgroundColor: c.bg }}>
+      {(!immersive || !isMobile) && <Backdrop />}
       {!isMobile && <SideBar wide={isWide && !immersive} path={path} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         {isMobile && !immersive && <TopBar path={path} />}
