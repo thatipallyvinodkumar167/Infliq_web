@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { BadgeCheck, CircleCheckBig, Ghost, Newspaper } from 'lucide-react-native';
+import { BadgeCheck, Ghost, Newspaper } from 'lucide-react-native';
 import { api } from '@/api/endpoints';
 import { useOffsetList } from '@/api/query';
 import type { Post, UserSummary } from '@/api/types';
 import { useAuth, useGate } from '@/auth/store';
 import { useOverlays } from '@/shell/nav';
-import { useLayout, useTheme } from '@/theme';
+import { useLayout } from '@/theme';
 import { Button, Empty, ErrorState, LoadMore, T, Tabs } from '@/ui';
 import { Once, RefreshShine } from '@/ui/Motion';
 import { StoriesRail } from '@/features/stories/StoriesRail';
@@ -31,7 +31,7 @@ function useFeed(name: string, load: (p: { limit: number; offset: number }) => P
 type Feed = ReturnType<typeof useFeed>;
 
 export default function HomeScreen() {
-  const { c } = useTheme(); const { isMobile, isDesktop } = useLayout(); const status = useAuth((s) => s.status);
+  const { isMobile, isDesktop } = useLayout(); const status = useAuth((s) => s.status);
   const gate = useGate(); const setCreate = useOverlays((s) => s.setCreate);
   const [tab, setTab] = useState<Tab>(lastTab); lastTab = tab;
   // A stored session counts as signed in straight away, so the feed loads alongside the profile instead of after it.
@@ -71,11 +71,7 @@ export default function HomeScreen() {
           <div className="iq-tabs"><Tabs value={tab} onChange={(t) => { setTab(t); window.scrollTo(0, 0); }} tabs={[{ key: 'you', label: 'For you' }, { key: 'verified', label: 'Verified' }, { key: 'ghost', label: 'Ghost notes' }]} /></div>
           <RefreshShine on={main.isRefetching} />
           <List feed={main} empty={empty} />
-          {authed && tab === 'you' && homeDone && (more.length || explore.isPending) ? (<>
-            {home.items.length ? <View style={{ alignItems: 'center', gap: 4, paddingVertical: 22 }}><CircleCheckBig size={34} color={c.primaryText} strokeWidth={1.7} /><T size={17} weight="bold">You are all caught up</T><T size={14} tone="secondary">You have seen every post from people you follow.</T></View> : null}
-            <T size={18} weight="bold" role="heading" aria-level={2}>Explore INFLIQ</T>
-            <List feed={explore} items={more} />
-          </>) : null}
+          {authed && tab === 'you' && homeDone && (more.length || explore.isPending) ? <List feed={explore} items={more} /> : null}
         </View>
       </View>
       </View>
