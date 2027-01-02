@@ -13,16 +13,25 @@ import { Motion } from './motion';
 
 const PeopleDialog = lazy(() => import('./PeopleDialog'));
 
-const REACTIONS: { key: Reaction; label: string; color: string; icon: (size: number, color: string) => React.ReactNode }[] = [
-  { key: 'like', label: 'Like', color: '#FF3B5C', icon: (s, c) => <FingerHeartIcon size={s} color={c} /> },
-  { key: 'love', label: 'Love', color: '#E0218A', icon: (s, c) => <Heart size={s} color={c} fill={c} /> },
-  { key: 'fire', label: 'Fire', color: '#F26B1D', icon: (s, c) => <Flame size={s} color={c} strokeWidth={2.3} /> },
-  { key: 'laugh', label: 'Laugh', color: '#D9920A', icon: (s, c) => <Laugh size={s} color={c} strokeWidth={2.3} /> },
-  { key: 'clap', label: 'Clap', color: '#0E9384', icon: (s, c) => <PartyPopper size={s} color={c} strokeWidth={2.3} /> },
-  { key: 'wow', label: 'Wow', color: '#7A5AF8', icon: (s, c) => <Sparkles size={s} color={c} strokeWidth={2.3} /> },
+const REACTIONS: { key: Reaction; label: string; color: string; emoji: string; icon: (size: number, color: string) => React.ReactNode }[] = [
+  { key: 'like', label: 'Like', color: '#FF3B5C', emoji: '🫰', icon: (s, c) => <FingerHeartIcon size={s} color={c} /> },
+  { key: 'love', label: 'Love', color: '#E0218A', emoji: '❤️', icon: (s, c) => <Heart size={s} color={c} fill={c} /> },
+  { key: 'fire', label: 'Fire', color: '#F26B1D', emoji: '🔥', icon: (s, c) => <Flame size={s} color={c} strokeWidth={2.3} /> },
+  { key: 'laugh', label: 'Laugh', color: '#D9920A', emoji: '😄', icon: (s, c) => <Laugh size={s} color={c} strokeWidth={2.3} /> },
+  { key: 'clap', label: 'Clap', color: '#0E9384', emoji: '🎉', icon: (s, c) => <PartyPopper size={s} color={c} strokeWidth={2.3} /> },
+  { key: 'wow', label: 'Wow', color: '#7A5AF8', emoji: '✨', icon: (s, c) => <Sparkles size={s} color={c} strokeWidth={2.3} /> },
 ];
 
-/** Six reactions in a row. Also used above the composer in the mobile comments sheet. */
+/** The same six icons above the comment box on phones. A tap puts the emoji in the comment, like the mobile app. */
+export function EmojiRow({ onPick, size = 24 }: { onPick: (emoji: string) => void; size?: number }) {
+  return (
+    <View role="group" aria-label="Add an emoji to your comment" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {REACTIONS.map((x) => <Tap key={x.key} aria-label={`Add ${x.emoji}`} onPress={() => onPick(x.emoji)} style={{ width: size + 18, height: size + 18, borderRadius: 40, alignItems: 'center', justifyContent: 'center' }}>{x.icon(size, x.color)}</Tap>)}
+    </View>
+  );
+}
+
+/** Six reactions to the post in a row. */
 export function ReactionRow({ post, onPicked, size = 24 }: { post: Post; onPicked?: () => void; size?: number }) {
   const { c } = useTheme(); const r = useReaction(post);
   return (

@@ -1,4 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ScrollView, TextInput, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ import { ReportDialog } from '@/features/feed/ReportDialog';
 type Sort = 'top' | 'newest';
 type Page = { items: Comment[]; hasMore?: boolean };
 const LIMIT = 20;
+const MAX = 1000;
 const isTemp = (id: string) => id.startsWith('tmp-');
 /** Comments just saved from here. Their row is drawn again with its real id, and glows once. */
 const justSaved = new Set<string>();
@@ -37,17 +39,19 @@ const bump = (postId: string, by: number) => patchPost(postId, (p) => ({ comment
 type Props = {
   postId: string; postAuthorId: string | null; disabled?: boolean; fill?: boolean;
   /** Scrolls with the list, above the first comment (the caption in post dialogs). */ header?: React.ReactNode;
-  /** Pinned just above the composer (post actions, reactions). */ above?: React.ReactNode; autoFocus?: boolean;
+  /** Pinned just above the composer (post actions, emoji). A function gets a way to put text in the comment box. */ above?: React.ReactNode | ((insert: (s: string) => void) => React.ReactNode); autoFocus?: boolean;
 };
 export const composerId = (postId: string) => `comment-${postId}`;
 
 /** Threaded comments with composer. `fill` = take the parent's height with the composer pinned to the bottom (side panels); otherwise flows in the page. */
-export function Comments({ postId, postAuthorId, disabled, fill, header, above, autoFocus }: Props) {
+export function Comments({ postId, postAuthorId, disabled, fill, header, above: aboveProp, autoFocus }: Props) {
   const { c } = useTheme(); const me = useAuth((s) => s.me); const gate = useGate();
   const [sort, setSort] = useState<Sort>('top');
   const [replyTo, setReplyTo] = useState<{ root: string; username: string } | null>(null);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [menu, setMenu] = useState<Comment | null>(null); const [target, setTarget] = useState<Comment | null>(null); const [ask, setAsk] = useState<'delete' | 'report' | null>(null);
+  const insertRef = useRef<((s: string) => void) | null>(null);
+  const above = typeof aboveProp !== 'function' ? aboveProp : disabled ? null : aboveProp((s) => gate('comment', () => insertRef.current?.(s)));
   const q = useOffsetList<Comment>(['comments', postId, sort], (p) => api.engage.comments(postId, { ...p, sort }).then((r) => ({ items: r.comments, hasMore: r.comments.length >= p.limit })), { limit: LIMIT, enabled: !disabled });
   const list = q.items.filter((x) => !x.parent_id);
 
@@ -98,7 +102,7 @@ export function Comments({ postId, postAuthorId, disabled, fill, header, above, 
   const itemProps = { onLike: like, onReply: reply, onMenu: setMenu, postAuthorId };
   const canDelete = (x: Comment) => !!me && (x.author_id === me.id || postAuthorId === me.id);
 
-  const composer = disabled ? null : <Composer postId={postId} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onSend={add} autoFocus={autoFocus} />;
+  const composer = disabled ? null : <Composer postId={postId} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onSend={add} autoFocus={autoFocus} insertRef={insertRef} />;
   const body = disabled ? <Empty icon={MessageCircleOff} title="Comments are turned off" body="The author of this post is not taking comments." /> : (
     <View>
       {list.length > 1 || sort === 'newest' ? (
@@ -192,9 +196,21 @@ function Replies({ postId, root, open, onToggle, ...p }: ItemProps & { postId: s
   );
 }
 
-function Composer({ postId, replyTo, onCancelReply, onSend, autoFocus }: { postId: string; replyTo: { root: string; username: string } | null; onCancelReply: () => void; onSend: (body: string, restore: () => void) => void; autoFocus?: boolean }) {
+function Composer({ postId, replyTo, onCancelReply, onSend, autoFocus, insertRef }: { postId: string; replyTo: { root: string; username: string } | null; onCancelReply: () => void; onSend: (body: string, restore: () => void) => void; autoFocus?: boolean; insertRef: React.RefObject<((s: string) => void) | null> }) {
   const { c } = useTheme(); const { me, status } = useAuth();
   const [text, setText] = useState(''); const [focus, setFocus] = useState(false); const [h, setH] = useState(22);
+  useEffect(() => {
+    // Emoji go in where the cursor is, and the cursor lands after them so several can be tapped in a row.
+    insertRef.current = (s) => {
+      const el = document.getElementById(composerId(postId)) as HTMLTextAreaElement | null; if (!el) return;
+      const from = el.selectionStart ?? el.value.length; const to = el.selectionEnd ?? from;
+      const next = el.value.slice(0, from) + s + el.value.slice(to);
+      if (next.length > MAX) return;
+      flushSync(() => setText(next));
+      el.focus(); el.setSelectionRange(from + s.length, from + s.length);
+    };
+    return () => { insertRef.current = null; };
+  }, [insertRef, postId]);
   if (status === 'guest') return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Avatar size={34} /><T size={14} tone="secondary"><Link href={'/login' as any}><T size={14} weight="semibold" tone="primary">Log in</T></Link> to join the conversation.</T></View>;
   const ready = !!text.trim() && !!me;
   const send = () => {
@@ -210,7 +226,7 @@ function Composer({ postId, replyTo, onCancelReply, onSend, autoFocus }: { postI
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
         <View style={{ paddingBottom: 5 }}><Avatar user={me} size={34} /></View>
         <View style={{ flex: 1, minWidth: 0, borderRadius: 22, backgroundColor: c.elevated, borderWidth: 1, borderColor: focus ? c.primaryText : 'transparent', paddingHorizontal: 16, paddingVertical: 10 }}>
-          <TextInput id={composerId(postId)} aria-label={replyTo ? 'Write a reply' : 'Write a comment'} placeholder={replyTo ? 'Write a reply' : 'Add a comment'} placeholderTextColor={c.muted} value={text} multiline maxLength={1000} autoFocus={autoFocus}
+          <TextInput id={composerId(postId)} aria-label={replyTo ? 'Write a reply' : 'Write a comment'} placeholder={replyTo ? 'Write a reply' : 'Add a comment'} placeholderTextColor={c.muted} value={text} multiline maxLength={MAX} autoFocus={autoFocus}
             onChangeText={(v) => { setText(v); if (!v) setH(22); }} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onContentSizeChange={(e) => setH(Math.min(110, Math.max(22, e.nativeEvent.contentSize.height)))}
             onKeyPress={(e: any) => { if (e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
             style={{ height: h, color: c.text, fontFamily: font.regular, fontSize: 15, lineHeight: 22, padding: 0, outlineStyle: 'none', resize: 'none' } as any} />

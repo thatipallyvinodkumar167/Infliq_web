@@ -7,7 +7,7 @@ import { radius, useLayout, useTheme } from '@/theme';
 import { IconButton, T } from '@/ui';
 import { Comments } from '@/features/comments/Comments';
 import { useReaction } from './lib';
-import { ReactionRow } from './PostActions';
+import { EmojiRow } from './PostActions';
 import { PostMedia } from './PostMedia';
 import { PostPanel } from './PostPanel';
 
@@ -28,7 +28,7 @@ export default function PostDialog({ post, open, onClose }: { post: Post; open: 
               <T size={16} weight="bold" role="heading" aria-level={2} style={{ flex: 1 }}>Comments{post.commentsCount ? ` · ${compact(post.commentsCount)}` : ''}</T>
               <IconButton label="Close" onPress={onClose} icon={<X size={20} color={c.text} />} />
             </View>
-            <Comments fill postId={post.id} postAuthorId={post.author_id} disabled={post.commentsDisabled} above={<ReactionRow post={post} />} />
+            <Comments fill postId={post.id} postAuthorId={post.author_id} disabled={post.commentsDisabled} above={(insert) => <EmojiRow onPick={insert} />} />
           </View>
         ) : (<>
           <View role="dialog" aria-label="Post" style={{ width: w, height: h, flexDirection: 'row', backgroundColor: c.card, borderRadius: 22, overflow: 'hidden' }}>
